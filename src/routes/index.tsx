@@ -118,40 +118,41 @@ function Home() {
 							width: vector[0] * camera.zoom,
 							height: vector[1] * camera.zoom,
 							background: "black",
+              zIndex: 1
 						}}
 					/>
 				);
 			})}
 
-			<header className="h-12 w-108 absolute bottom-6 left-1/2 -translate-x-1/2 rounded-2xl border-2 flex flex-row justify-between items-center">
-				<button type="button">
+			<header className="h-14 w-108 absolute bottom-6 left-1/2 -translate-x-1/2 rounded-2xl border-2 flex flex-row justify-between items-center px-2 z-100 bg-white">
+				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
 					<IoLockOpenOutline size={24} />
 				</button>
-				<button type="button">
+				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
 					<PiHandPalm size={24} />
 				</button>
-				<button type="button">
+				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
 					<BsCursor size={24} />
 				</button>
-				<button type="button">
+				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
 					<LuRectangleHorizontal size={24} />
 				</button>
-				<button type="button">
+				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
 					<FaRegCircle size={22} />
 				</button>
-				<button type="button">
+				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
 					<TfiLayoutLineSolid size={24} />
 				</button>
-				<button type="button">
+				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
 					<GoPencil size={24} />
 				</button>
-				<button type="button">
+				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
 					<IoTextOutline size={24} />
 				</button>
-				<button type="button">
+				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
 					<VscEraser size={24} />
 				</button>
-				<button type="button">
+				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
 					<BsThreeDotsVertical size={24} />
 				</button>
 			</header>
