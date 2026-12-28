@@ -43,15 +43,17 @@ function Home() {
 	};
 
 	const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-		if (!panRef.current) {
-			return;
-		}
+		setCamera((current) => {
+			if (!panRef.current) {
+				return current
+			}
 
-		setCamera((prev) => ({
-			...prev,
-			offsetX: panRef.current.cameraX + event.clientX - panRef.current.startX,
-			offsetY: panRef.current.cameraY + event.clientY - panRef.current.startY,
-		}));
+			return {
+				...current,
+				offsetX: panRef.current.cameraX + event.clientX - panRef.current.startX,
+				offsetY: panRef.current.cameraY + event.clientY - panRef.current.startY,
+			};
+		});
 	};
 
 	// Make the panRef deactive
@@ -79,8 +81,8 @@ function Home() {
 
 			return {
 				zoom,
-				x: mouseX - (mouseX - current.x) * ratio,
-				y: mouseY - (mouseY - current.y) * ratio,
+				offsetX: mouseX - (mouseX - current.offsetX) * ratio,
+				offsetY: mouseY - (mouseY - current.offsetY) * ratio,
 			};
 		});
 	}
@@ -105,8 +107,8 @@ function Home() {
 						key={`objects-${index}`}
 						style={{
 							position: "absolute",
-							top: screenX,
-							left: screenY,
+							top: screenY,
+							left: screenX,
 							width: vector[0],
 							height: vector[1],
 							background: "black",
