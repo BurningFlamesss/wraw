@@ -1,12 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
+import { BsCursor, BsThreeDotsVertical } from "react-icons/bs";
+import { FaRegCircle } from "react-icons/fa6";
+import { GoPencil } from "react-icons/go";
+import { IoLockOpenOutline, IoTextOutline } from "react-icons/io5";
+import { LuRectangleHorizontal } from "react-icons/lu";
+import { PiHandPalm } from "react-icons/pi";
+import { TfiLayoutLineSolid } from "react-icons/tfi";
+import { VscEraser } from "react-icons/vsc";
 
 export const Route = createFileRoute("/")({ component: Home });
 
 const ScreenWidth = 1536;
 const ScreenHeight = 751;
-const MaxZoom = 30
-const MinZoom = 0.03
+const MaxZoom = 30;
+const MinZoom = 0.03;
 
 function Home() {
 	const viewportRef = useRef<HTMLDivElement>(null);
@@ -47,7 +55,7 @@ function Home() {
 	const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
 		setCamera((current) => {
 			if (!panRef.current) {
-				return current
+				return current;
 			}
 
 			return {
@@ -61,8 +69,6 @@ function Home() {
 	// Make the panRef deactive
 	const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
 		panRef.current = null;
-
-		console.log("Camera: ", camera, " Pan: ", panRef.current);
 	};
 
 	// From AI: handleWheel function
@@ -103,7 +109,7 @@ function Home() {
 				let screenY = camera.zoom * worldY + camera.offsetY;
 
 				return (
-					<div
+					<canvas
 						key={`nodes-${index}`}
 						style={{
 							position: "absolute",
@@ -116,6 +122,39 @@ function Home() {
 					/>
 				);
 			})}
+
+			<header className="h-12 w-108 absolute bottom-6 left-1/2 -translate-x-1/2 rounded-2xl border-2 flex flex-row justify-between items-center">
+				<button type="button">
+					<IoLockOpenOutline size={24} />
+				</button>
+				<button type="button">
+					<PiHandPalm size={24} />
+				</button>
+				<button type="button">
+					<BsCursor size={24} />
+				</button>
+				<button type="button">
+					<LuRectangleHorizontal size={24} />
+				</button>
+				<button type="button">
+					<FaRegCircle size={22} />
+				</button>
+				<button type="button">
+					<TfiLayoutLineSolid size={24} />
+				</button>
+				<button type="button">
+					<GoPencil size={24} />
+				</button>
+				<button type="button">
+					<IoTextOutline size={24} />
+				</button>
+				<button type="button">
+					<VscEraser size={24} />
+				</button>
+				<button type="button">
+					<BsThreeDotsVertical size={24} />
+				</button>
+			</header>
 		</main>
 	);
 }
