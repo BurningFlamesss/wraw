@@ -27,6 +27,7 @@ function Home() {
 
 	const panRef = useRef<{
 		active: boolean;
+    mode: string;
 		cameraX: number;
 		cameraY: number;
 		startX: number;
@@ -35,16 +36,39 @@ function Home() {
 
 	const [nodes, setNodes] = useState([
 		{
-			vector: [40, 50],
+      id: 1,
+			type: "line",
+      propeties: {
+        css: {
+          height: 30,
+          width: 40
+        }
+      },
 			worldX: 4,
 			worldY: 8,
 		},
 	]);
 
+  /* 
+  Groupping system can be implemented from Properties {
+    layer: X,
+    groupedWith: ids[]
+  }
+
+  Line with height 4px, width 40px as [4, 40] in vector?
+
+  Properties: {
+    css: {
+      css props like border-t, color, bg, etc
+    }
+  }
+  */
+
 	// Make the panRef active
 	const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
 		panRef.current = {
 			active: true,
+      mode: "move",
 			startX: event.clientX,
 			startY: event.clientY,
 			cameraX: camera.offsetX,
@@ -100,10 +124,10 @@ function Home() {
 			onPointerMove={handlePointerMove}
 			onPointerDown={handlePointerDown}
 			onWheel={handleWheel}
-			className="relative h-screen w-screen"
+			className="relative h-screen w-screen overflow-hidden"
 		>
 			{nodes.map((object, index) => {
-				const { vector, worldX, worldY } = object;
+				const { worldX, worldY, id, propeties, type } = object;
 
 				let screenX = camera.zoom * worldX + camera.offsetX;
 				let screenY = camera.zoom * worldY + camera.offsetY;
@@ -115,10 +139,10 @@ function Home() {
 							position: "absolute",
 							top: screenY,
 							left: screenX,
-							width: vector[0] * camera.zoom,
-							height: vector[1] * camera.zoom,
+							width: propeties.css.width * camera.zoom,
+							height: propeties.css.height * camera.zoom,
 							background: "black",
-              zIndex: 1
+              zIndex: 1,
 						}}
 					/>
 				);
