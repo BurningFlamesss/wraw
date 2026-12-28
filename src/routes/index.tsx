@@ -5,6 +5,8 @@ export const Route = createFileRoute("/")({ component: Home });
 
 const ScreenWidth = 1536;
 const ScreenHeight = 751;
+const MaxZoom = 30
+const MinZoom = 0.03
 
 function Home() {
 	const viewportRef = useRef<HTMLDivElement>(null);
@@ -23,7 +25,7 @@ function Home() {
 		startY: number;
 	} | null>(null);
 
-	const [objects, setObjects] = useState([
+	const [nodes, setNodes] = useState([
 		{
 			vector: [40, 50],
 			worldX: 4,
@@ -65,8 +67,6 @@ function Home() {
 
 	// From AI: handleWheel function
 	function handleWheel(e: React.WheelEvent<HTMLDivElement>) {
-		e.preventDefault();
-
 		const rect = viewportRef.current!.getBoundingClientRect();
 
 		const mouseX = e.clientX - rect.left;
@@ -75,7 +75,7 @@ function Home() {
 		const factor = Math.exp(-e.deltaY * 0.001);
 
 		setCamera((current) => {
-			const zoom = Math.min(3, Math.max(0.2, current.zoom * factor));
+			const zoom = Math.min(MaxZoom, Math.max(MinZoom, current.zoom * factor));
 
 			const ratio = zoom / current.zoom;
 
@@ -93,10 +93,10 @@ function Home() {
 			onPointerUp={handlePointerUp}
 			onPointerMove={handlePointerMove}
 			onPointerDown={handlePointerDown}
-			onScroll={handleWheel}
+			onWheel={handleWheel}
 			className="relative h-screen w-screen"
 		>
-			{objects.map((object, index) => {
+			{nodes.map((object, index) => {
 				const { vector, worldX, worldY } = object;
 
 				let screenX = camera.zoom * worldX + camera.offsetX;
@@ -104,13 +104,13 @@ function Home() {
 
 				return (
 					<div
-						key={`objects-${index}`}
+						key={`nodes-${index}`}
 						style={{
 							position: "absolute",
 							top: screenY,
 							left: screenX,
-							width: vector[0],
-							height: vector[1],
+							width: vector[0] * camera.zoom,
+							height: vector[1] * camera.zoom,
 							background: "black",
 						}}
 					/>
