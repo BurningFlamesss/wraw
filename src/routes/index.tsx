@@ -1,12 +1,12 @@
 import LineRenderer from "#/components/LineRenderer.tsx";
-import VectorRenderer from "#/components/VectorRenderer.tsx";
+import { colors } from "#/constants/colors.ts";
 import { tools, type Modes } from "#/constants/tools.ts";
-import { adjustScreen } from "#/lib/canvas.ts";
 import { cn } from "#/lib/utils.ts";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import { IoLockClosedOutline, IoLockOpenOutline } from "react-icons/io5";
+
 export const Route = createFileRoute("/")({ component: Home });
 
 const ScreenWidth = 1536;
@@ -90,6 +90,7 @@ function Home() {
 
 		if (!["lock", "move"].includes(mode)) {
 			const rect = viewportRef.current!.getBoundingClientRect();
+
 			targetRef.current = {
 				id: crypto.randomUUID(),
 				startX: (event.clientX - rect.left - camera.offsetX) / camera.zoom,
@@ -196,9 +197,9 @@ function Home() {
 	// From AI: handleWheel function
 	function handleWheel(e: React.WheelEvent<HTMLDivElement>) {
 		if (mode === "lock") {
-			return
+			return;
 		}
-		
+
 		const rect = viewportRef.current!.getBoundingClientRect();
 
 		const mouseX = e.clientX - rect.left;
@@ -279,7 +280,7 @@ function Home() {
 
 				{Object.entries(tools).map(([name, tool], index) => {
 					if (!tool.pinned) {
-						return;
+						return null;
 					}
 
 					const isActive = mode === name;
@@ -311,9 +312,60 @@ function Home() {
 				</button>
 			</header>
 
-			<nav className="h-10 w-20 absolute bottom-4 right-4 rounded-2xl border-2 flex flex-row justify-center items-center px-2 z-100 bg-white">
+			<footer className="h-10 w-20 absolute bottom-4 right-4 rounded-2xl border-2 flex flex-row justify-center items-center px-2 z-100 bg-white">
 				{Math.floor(camera.zoom * 100)}%
-			</nav>
+			</footer>
+
+			<aside className="h-148 w-52 absolute left-4 top-1/2 -translate-y-1/2 rounded-2xl border-2 flex flex-col justify-start items-center py-2 px-2 gap-y-2 z-100 bg-white">
+				<section className="w-full flex flex-col">
+					<span>Stroke</span>
+
+					<div className="flex flex-row justify-between items-center">
+						{Object.entries(colors).map(([colorName, color]) => {
+							return (
+								<div
+									key={colorName}
+									className="h-6 w-6 rounded-sm"
+									style={{
+										backgroundColor: color,
+									}}
+								></div>
+							);
+						})}
+						<div className="h-6 w-0.5 rounded-sm bg-gray-100"></div>
+						<div
+							className="h-8 w-8 rounded-sm"
+							style={{
+								backgroundColor: "#0000ff",
+							}}
+						></div>
+					</div>
+				</section>
+				<section className="w-full flex flex-col">
+					<span>Background</span>
+
+					<div className="flex flex-row justify-between items-center">
+						{Object.entries(colors).map(([colorName, color]) => {
+							return (
+								<div
+									key={colorName}
+									className="h-6 w-6 rounded-sm"
+									style={{
+										backgroundColor: color,
+									}}
+								></div>
+							);
+						})}
+						<div className="h-6 w-0.5 rounded-sm bg-gray-100"></div>
+						<div
+							className="h-8 w-8 rounded-sm"
+							style={{
+								backgroundColor: "#0000ff",
+							}}
+						></div>
+					</div>
+				</section>
+			</aside>
 		</main>
 	);
 }
