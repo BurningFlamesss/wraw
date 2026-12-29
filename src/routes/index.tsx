@@ -225,10 +225,12 @@ function Home() {
 									opacity: userState.panelSettings.opacity,
 								},
 								pencil: {
-									startX: target.startX,
-									startY: target.startY,
-									endX,
-									endY,
+									points: [
+										{
+											x: target.startX,
+											y: target.startY,
+										},
+									],
 								},
 							},
 							worldX: target.startX,
@@ -253,10 +255,13 @@ function Home() {
 							propeties: {
 								...currentLine.propeties,
 								pencil: {
-									startX: target.startX,
-									startY: target.startY,
-									endX,
-									endY,
+									points: [
+										...currentLine.propeties.pencil.points,
+										{
+											x: endX,
+											y: endY,
+										},
+									],
 								},
 							},
 						},

@@ -1,18 +1,16 @@
-import { adjustScreen } from "#/lib/canvas.ts";
+import { adjustScreen, pointsToPath, type Point } from "#/lib/canvas.ts";
 import React from "react";
 
 function PencilRenderer({ node, camera }: { node: unknown; camera: unknown }) {
 	const pencil = node.propeties.pencil as unknown as {
+		points: Point[];
 		startX: number;
 		startY: number;
 		endX: number;
 		endY: number;
 	};
 
-	const startScreenX = adjustScreen(camera.zoom, pencil.startX, camera.offsetX);
-	const startScreenY = adjustScreen(camera.zoom, pencil.startY, camera.offsetY);
-	const endScreenX = adjustScreen(camera.zoom, pencil.endX, camera.offsetX);
-	const endScreenY = adjustScreen(camera.zoom, pencil.endY, camera.offsetY);
+	const pathString = pointsToPath(pencil.points, camera);
 
 	return (
 		<svg
@@ -25,19 +23,14 @@ function PencilRenderer({ node, camera }: { node: unknown; camera: unknown }) {
 				pointerEvents: "none",
 			}}
 		>
-			<line
-				x1={startScreenX}
-				y1={startScreenY}
-				x2={endScreenX}
-				y2={endScreenY}
+			<path
+				d={pathString}
 				stroke={node.propeties.css.strokeColor}
 				strokeWidth={node.propeties.css.strokeWidth * camera.zoom}
-                strokeDasharray={node.propeties.css.strokeDasharray}
-                opacity={node.propeties.css.opacity / 100}
-			/>
-			<path fill="">
-
-			</path>
+				strokeDasharray={node.propeties.css.strokeDasharray}
+				opacity={node.propeties.css.opacity / 100}
+				fill="transparent"
+			></path>
 		</svg>
 	);
 }

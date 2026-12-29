@@ -6,16 +6,16 @@ export const adjustScreen = (
 	return zoom * coordinate + offset;
 };
 
-interface Point {
+export interface Point {
 	x: number;
 	y: number;
 }
 
 // From AI
-function pointsToPath(points: Point[]) {
+export function pointsToPath(points: Point[], camera: unknown) {
 	if (!points.length) return "";
 
 	return points
-		.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`)
+		.map((point, index) => `${index === 0 ? "M" : "L"} ${adjustScreen(camera.zoom, point.x, camera.offsetX)} ${adjustScreen(camera.zoom, point.y, camera.offsetY)}`)
 		.join(" ");
 }
