@@ -1,3 +1,4 @@
+import CircleRenderer from "#/components/CircleRenderer.tsx";
 import LineRenderer from "#/components/LineRenderer.tsx";
 import PencilRenderer from "#/components/PencilRenderer.tsx";
 import { colors } from "#/constants/colors.ts";
@@ -197,6 +198,74 @@ function Home() {
 				break;
 			}
 
+			case "circle": {
+				const target = targetRef.current;
+
+				if (!target) {
+					return;
+				}
+
+				const rect = viewportRef.current!.getBoundingClientRect();
+				const endX = (event.clientX - rect.left - camera.offsetX) / camera.zoom;
+				const endY = (event.clientY - rect.top - camera.offsetY) / camera.zoom;
+				const node = nodes[target.id];
+
+				if (!node) {
+					setNodes((current) => ({
+						...current,
+						[target.id]: {
+							type: "circle",
+							propeties: {
+								css: {
+									width: 50,
+									height: 50,
+									strokeColor: userState.panelSettings.strokeColor,
+									strokeWidth:
+										userState.panelSettings.strokeWidth / camera.zoom,
+									strokeDasharray: userState.panelSettings.strokeDasharray,
+									opacity: userState.panelSettings.opacity,
+								},
+								circle: {
+									startX: target.startX,
+									startY: target.startY,
+									endX,
+									endY,
+								},
+							},
+							worldX: target.startX,
+							worldY: target.startY,
+						},
+					}));
+
+					return;
+				}
+
+				setNodes((current) => {
+					const currentLine = current[target.id];
+
+					if (!currentLine) {
+						return current;
+					}
+
+					return {
+						...current,
+						[target.id]: {
+							...currentLine,
+							propeties: {
+								...currentLine.propeties,
+								circle: {
+									startX: target.startX,
+									startY: target.startY,
+									endX,
+									endY,
+								},
+							},
+						},
+					};
+				});
+				break;
+			}
+
 			case "pencil": {
 				const target = targetRef.current;
 
@@ -354,6 +423,8 @@ function Home() {
 							<LineRenderer node={node} camera={camera} />
 						) : type === "pencil" ? (
 							<PencilRenderer node={node} camera={camera} />
+						) : type === "circle" ? (
+							<CircleRenderer node={node} camera={camera} />
 						) : (
 							<canvas
 								style={{
