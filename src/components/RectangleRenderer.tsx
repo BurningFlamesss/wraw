@@ -28,8 +28,8 @@ function RectangleRenderer({
 		opacity: number;
 	};
 
-	const x = rectangle.startX;
-	const y = rectangle.startY;
+	const x = Math.min(rectangle.startX, rectangle.endX);
+	const y = Math.min(rectangle.startY, rectangle.endY);
 
 	const width = Math.abs(rectangle.endX - rectangle.startX);
 	const height = Math.abs(rectangle.endY - rectangle.startY);
