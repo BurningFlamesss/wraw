@@ -801,6 +801,24 @@ function Home() {
 
 					<div className="flex flex-row justify-start items-center gap-x-2">
 						<button
+							onClick={() =>
+								setNodes((current) => {
+									if (!userState.selectedNode) {
+										return current;
+									}
+
+									const target = nodes[userState.selectedNode];
+
+									return {
+										...current,
+										[crypto.randomUUID()]: {
+											...target,
+											worldX: target.worldX + 100,
+											worldY: target.worldY + 100,
+										},
+									};
+								})
+							}
 							type="button"
 							className="h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100"
 						>
@@ -810,10 +828,12 @@ function Home() {
 							onClick={() => {
 								setNodes((current) => {
 									if (!userState.selectedNode) {
-										return current
+										return current;
 									}
 
-									const nodeElements = Object.entries(current).filter(([id, node]) => id !== userState.selectedNode)
+									const nodeElements = Object.entries(current).filter(
+										([id, node]) => id !== userState.selectedNode,
+									);
 
 									return Object.fromEntries(nodeElements);
 								});
