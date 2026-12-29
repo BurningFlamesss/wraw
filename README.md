@@ -1,4 +1,8 @@
-# Wraw
+# Wraw (v1)
+
+![Status Version](https://img.shields.io/badge/Status-Live-blue.svg)
+![Status Version](https://img.shields.io/badge/Type-Draw-087f8d)
+![Status Version](https://img.shields.io/badge/Shipped_Hideout-blue.svg)
 
 Why Draw when you can Wraw
 
@@ -41,6 +45,15 @@ Why Draw when you can Wraw
 - Move (move the selected node)
 - Copy (copy the selected node)
 - Delete (delete the selected node)
+
+---
+
+## Future Scope (Plans)
+
+- Collaboration Mode
+- Persistance
+- Exporting
+- Full Learning ecosystem
 
 ---
 
