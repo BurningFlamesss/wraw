@@ -1,16 +1,29 @@
-import { adjustScreen, pointsToPath, type Point } from "#/lib/canvas.ts";
-import React from "react";
+import { pointsToPath, type Point } from "#/lib/canvas.ts";
 
-function PencilRenderer({ node, camera }: { node: unknown; camera: unknown }) {
-	const pencil = node.propeties.pencil as unknown as {
-		points: Point[];
-		startX: number;
-		startY: number;
-		endX: number;
-		endY: number;
+type Camera = { zoom: number; offsetX: number; offsetY: number };
+type RendererNode = { propeties: Record<string, unknown> };
+
+function PencilRenderer({
+	node,
+	camera,
+	isSelected,
+	onSelect,
+}: {
+	node: RendererNode;
+	camera: Camera;
+	isSelected: boolean;
+	onSelect: () => void;
+}) {
+	const pencil = node.propeties.pencil as { points: Point[] };
+	const css = node.propeties.css as {
+		strokeColor: string;
+		strokeWidth: number;
+		strokeDasharray: string;
+		opacity: number;
 	};
 
 	const pathString = pointsToPath(pencil.points, camera);
+	const strokeWidth = css.strokeWidth * camera.zoom;
 
 	return (
 		<svg
@@ -19,18 +32,36 @@ function PencilRenderer({ node, camera }: { node: unknown; camera: unknown }) {
 				inset: 0,
 				width: "100%",
 				height: "100%",
+				overflow: "visible",
 				zIndex: 1,
 				pointerEvents: "none",
 			}}
 		>
 			<path
 				d={pathString}
-				stroke={node.propeties.css.strokeColor}
-				strokeWidth={node.propeties.css.strokeWidth * camera.zoom}
-				strokeDasharray={node.propeties.css.strokeDasharray}
-				opacity={node.propeties.css.opacity / 100}
+				stroke={css.strokeColor}
+				strokeWidth={strokeWidth}
+				strokeDasharray={css.strokeDasharray}
+				opacity={css.opacity / 100}
 				fill="transparent"
-			></path>
+				style={{
+					filter: isSelected ? "drop-shadow(0 0 3px #60a5fa)" : undefined,
+				}}
+			/>
+			<path
+				d={pathString}
+				stroke="transparent"
+				strokeWidth={Math.max(12, strokeWidth + 8)}
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				fill="none"
+				pointerEvents="stroke"
+				style={{ cursor: "pointer" }}
+				onPointerDown={(event) => {
+					event.stopPropagation();
+					onSelect();
+				}}
+			/>
 		</svg>
 	);
 }

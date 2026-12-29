@@ -1,18 +1,37 @@
 import { adjustScreen } from "#/lib/canvas.ts";
-import React from "react";
 
-function LineRenderer({ node, camera }: { node: unknown; camera: unknown }) {
-	const line = node.propeties.line as unknown as {
+type Camera = { zoom: number; offsetX: number; offsetY: number };
+type RendererNode = { propeties: Record<string, unknown> };
+
+function LineRenderer({
+	node,
+	camera,
+	isSelected,
+	onSelect,
+}: {
+	node: RendererNode;
+	camera: Camera;
+	isSelected: boolean;
+	onSelect: () => void;
+}) {
+	const line = node.propeties.line as {
 		startX: number;
 		startY: number;
 		endX: number;
 		endY: number;
+	};
+	const css = node.propeties.css as {
+		strokeColor: string;
+		strokeWidth: number;
+		strokeDasharray: string;
+		opacity: number;
 	};
 
 	const startScreenX = adjustScreen(camera.zoom, line.startX, camera.offsetX);
 	const startScreenY = adjustScreen(camera.zoom, line.startY, camera.offsetY);
 	const endScreenX = adjustScreen(camera.zoom, line.endX, camera.offsetX);
 	const endScreenY = adjustScreen(camera.zoom, line.endY, camera.offsetY);
+	const strokeWidth = css.strokeWidth * camera.zoom;
 
 	return (
 		<svg
@@ -21,6 +40,7 @@ function LineRenderer({ node, camera }: { node: unknown; camera: unknown }) {
 				inset: 0,
 				width: "100%",
 				height: "100%",
+				overflow: "visible",
 				zIndex: 1,
 				pointerEvents: "none",
 			}}
@@ -30,10 +50,28 @@ function LineRenderer({ node, camera }: { node: unknown; camera: unknown }) {
 				y1={startScreenY}
 				x2={endScreenX}
 				y2={endScreenY}
-				stroke={node.propeties.css.strokeColor}
-				strokeWidth={node.propeties.css.strokeWidth * camera.zoom}
-                strokeDasharray={node.propeties.css.strokeDasharray}
-                opacity={node.propeties.css.opacity / 100}
+				stroke={css.strokeColor}
+				strokeWidth={strokeWidth}
+				strokeDasharray={css.strokeDasharray}
+				opacity={css.opacity / 100}
+				style={{
+					filter: isSelected ? "drop-shadow(0 0 3px #60a5fa)" : undefined,
+				}}
+			/>
+			<line
+				x1={startScreenX}
+				y1={startScreenY}
+				x2={endScreenX}
+				y2={endScreenY}
+				stroke="transparent"
+				strokeWidth={Math.max(12, strokeWidth + 8)}
+				strokeLinecap="round"
+				pointerEvents="stroke"
+				style={{ cursor: "pointer" }}
+				onPointerDown={(event) => {
+					event.stopPropagation();
+					onSelect();
+				}}
 			/>
 		</svg>
 	);

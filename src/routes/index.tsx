@@ -396,52 +396,71 @@ function Home() {
 		>
 			{Object.entries(nodes).map(([id, node], index) => {
 				const { worldX, worldY, propeties, type } = node;
-
 				const screenX = camera.zoom * worldX + camera.offsetX;
 				const screenY = camera.zoom * worldY + camera.offsetY;
+				const isSelected = userState.selectedNode === id;
+				const selectNode = () =>
+					setUserState((current) => ({
+						...current,
+						selectedNode: id,
+					}));
+
+				if (type === "line") {
+					return (
+						<LineRenderer
+							key={`nodes-${index}`}
+							node={node}
+							camera={camera}
+							isSelected={isSelected}
+							onSelect={selectNode}
+						/>
+					);
+				}
+
+				if (type === "pencil") {
+					return (
+						<PencilRenderer
+							key={`nodes-${index}`}
+							node={node}
+							camera={camera}
+							isSelected={isSelected}
+							onSelect={selectNode}
+						/>
+					);
+				}
+
+				if (type === "circle") {
+					return (
+						<CircleRenderer
+							key={`nodes-${index}`}
+							node={node}
+							camera={camera}
+							isSelected={isSelected}
+							onSelect={selectNode}
+						/>
+					);
+				}
+
+				const css = propeties.css as { width: number; height: number };
 
 				return (
-					<button
-						type="button"
-						onClick={() =>
-							setUserState((current) => {
-								return {
-									...current,
-									selectedNode: id,
-								};
-							})
-						}
-						onKeyDown={() =>
-							setUserState((current) => {
-								return {
-									...current,
-									selectedNode: id,
-								};
-							})
-						}
-						className="cursor-move"
+					<canvas
 						key={`nodes-${index}`}
-					>
-						{type === "line" ? (
-							<LineRenderer node={node} camera={camera} />
-						) : type === "pencil" ? (
-							<PencilRenderer node={node} camera={camera} />
-						) : type === "circle" ? (
-							<CircleRenderer node={node} camera={camera} />
-						) : (
-							<canvas
-								style={{
-									position: "absolute",
-									top: screenY,
-									left: screenX,
-									width: propeties.css.width * camera.zoom,
-									height: propeties.css.height * camera.zoom,
-									background: "black",
-									zIndex: 1,
-								}}
-							/>
-						)}
-					</button>
+						onPointerDown={(event) => {
+							event.stopPropagation();
+							selectNode();
+						}}
+						style={{
+							position: "absolute",
+							top: screenY,
+							left: screenX,
+							width: css.width * camera.zoom,
+							height: css.height * camera.zoom,
+							background: "black",
+							zIndex: 1,
+							cursor: "pointer",
+						}}
+					/>
 				);
 			})}
 
