@@ -32,6 +32,7 @@ function LineRenderer({ node, camera }: { node: unknown; camera: unknown }) {
 				y2={endScreenY}
 				stroke={node.propeties.css.strokeColor}
 				strokeWidth={node.propeties.css.strokeWidth * camera.zoom}
+                strokeDasharray={node.propeties.css.strokeDasharray}
 			/>
 		</svg>
 	);

@@ -15,23 +15,23 @@ export const strokeWidth = {
     },
 }
 
-export const strokeStyle = {
+export const strokeDasharray = {
     normal: {
         gap: "",
         className: "w-4",
         number: 1,
-        border: ""
+        dash: "none"
     },
     dashed: {
         gap: "gap-x-1",
         className: "w-1.25",
         number: 3,
-        border: "border-dashed"
+        dash: "10 5"
     },
     dotted: {
         gap: "gap-x-0.5",
         className: "w-0.75",
         number: 5,
-        border: "border-dotted"
+        dash: "2 5"
     },
 }

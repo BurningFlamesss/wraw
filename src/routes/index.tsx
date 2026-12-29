@@ -1,6 +1,6 @@
 import LineRenderer from "#/components/LineRenderer.tsx";
 import { colors } from "#/constants/colors.ts";
-import { strokeStyle, strokeWidth } from "#/constants/renders.ts";
+import { strokeDasharray, strokeWidth } from "#/constants/renders.ts";
 import { tools, type Modes } from "#/constants/tools.ts";
 import { cn } from "#/lib/utils.ts";
 import { createFileRoute } from "@tanstack/react-router";
@@ -32,7 +32,7 @@ function Home() {
 			strokeColor: string;
 			backgroundColor: string;
 			strokeWidth: number;
-			strokeStyle: "normal" | "dotted" | "dashed";
+			strokeDasharray: "normal" | "dotted" | "dashed";
 			opacity: number;
 		};
 	}>({
@@ -41,7 +41,7 @@ function Home() {
 			strokeColor: colors.black,
 			backgroundColor: colors.black,
 			strokeWidth: 2,
-			strokeStyle: "normal",
+			strokeDasharray: "normal",
 			opacity: 100,
 		},
 	});
@@ -150,7 +150,8 @@ function Home() {
 									width: 50,
 									height: 50,
 									strokeColor: userState.panelSettings.strokeColor,
-									strokeWidth: userState.panelSettings.strokeWidth,
+									strokeWidth: userState.panelSettings.strokeWidth / camera.zoom,
+									strokeDasharray: strokeDasharray[userState.panelSettings.strokeDasharray].dash
 								},
 								line: {
 									startX: target.startX,
@@ -248,8 +249,8 @@ function Home() {
 			{Object.entries(nodes).map(([id, node], index) => {
 				const { worldX, worldY, propeties, type } = node;
 
-				let screenX = camera.zoom * worldX + camera.offsetX;
-				let screenY = camera.zoom * worldY + camera.offsetY;
+				const screenX = camera.zoom * worldX + camera.offsetX;
+				const screenY = camera.zoom * worldY + camera.offsetY;
 
 				return (
 					<button
@@ -447,7 +448,7 @@ function Home() {
 					<span>Stroke Style</span>
 
 					<div className="flex flex-row justify-start items-center gap-x-2">
-						{Object.entries(strokeStyle).map(([tier, style], index) => {
+						{Object.entries(strokeDasharray).map(([tier, dasharray], index) => {
 							return (
 								<button
 									onClick={() =>
@@ -455,7 +456,7 @@ function Home() {
 											...current,
 											panelSettings: {
 												...current.panelSettings,
-												strokeStyle: tier as "normal" | "dashed" | "dotted",
+												strokeDasharray: tier as "normal" | "dashed" | "dotted",
 											},
 										}))
 									}
@@ -463,14 +464,14 @@ function Home() {
 									type="button"
 									className={cn(
 										"h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100",
-										style.gap,
+										dasharray.gap,
 									)}
 								>
-									{Array.from({ length: style.number }).map(() => {
+									{Array.from({ length: dasharray.number }).map(() => {
 										return (
 											<span
 												key={`stroke-style-${tier}-${index}`}
-												className={cn("h-px bg-black", style.className)}
+												className={cn("h-px bg-black", dasharray.className)}
 											/>
 										);
 									})}
