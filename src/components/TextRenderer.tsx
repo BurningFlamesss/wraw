@@ -86,6 +86,7 @@ function TextRenderer({
 					border: `${Border}px solid transparent`,
 					boxSizing: "border-box",
 				}}
+				className="select-none"
 			>
 				{`${text.content} `}
 			</span>
@@ -122,6 +123,7 @@ function TextRenderer({
 					padding: Padding,
 					boxSizing: "border-box",
 				}}
+				className="select-none"
 			/>
 		</>
 	);

@@ -502,6 +502,79 @@ function Home() {
 				break;
 			}
 
+			case "eraser": {
+				const target = targetRef.current;
+
+				if (!target) {
+					return;
+				}
+
+				const rect = viewportRef.current!.getBoundingClientRect();
+				const endX = (event.clientX - rect.left - camera.offsetX) / camera.zoom;
+				const endY = (event.clientY - rect.top - camera.offsetY) / camera.zoom;
+				const node = nodes[target.id];
+
+				if (!node) {
+					setNodes((current) => ({
+						...current,
+						[target.id]: {
+							type: "eraser",
+							propeties: {
+								css: {
+									zIndex: zIndexRef.current++,
+									strokeColor: userState.panelSettings.strokeColor,
+									backgroundColor: userState.panelSettings.backgroundColor,
+									strokeWidth:
+										userState.panelSettings.strokeWidth / camera.zoom,
+									strokeDasharray: userState.panelSettings.strokeDasharray,
+									opacity: userState.panelSettings.opacity,
+								},
+								eraser: {
+									points: [
+										{
+											x: target.startX,
+											y: target.startY,
+										},
+									],
+								},
+							},
+							worldX: target.startX,
+							worldY: target.startY,
+						},
+					}));
+
+					return;
+				}
+
+				setNodes((current) => {
+					const currentLine = current[target.id];
+
+					if (!currentLine) {
+						return current;
+					}
+
+					return {
+						...current,
+						[target.id]: {
+							...currentLine,
+							propeties: {
+								...currentLine.propeties,
+								eraser: {
+									points: [
+										...currentLine.propeties.eraser.points,
+										{
+											x: endX,
+											y: endY,
+										},
+									],
+								},
+							},
+						},
+					};
+				});
+				break;
+			}
+
 			case "lock":
 				break;
 
@@ -515,6 +588,10 @@ function Home() {
 		panRef.current = null;
 		targetRef.current = null;
 		dragRef.current = null;
+
+		if (mode === "eraser") {
+			
+		}
 	};
 
 	// From AI: handleWheel function
@@ -827,12 +904,12 @@ function Home() {
 					);
 				})}
 
-				<button
+				{/* <button
 					type="button"
 					className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl"
 				>
 					<BsThreeDotsVertical size={24} />
-				</button>
+				</button> */}
 			</header>
 
 			<footer
