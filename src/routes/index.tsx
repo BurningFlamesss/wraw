@@ -4,7 +4,9 @@ import { tools, type Modes } from "#/constants/tools.ts";
 import { cn } from "#/lib/utils.ts";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
+import { AiOutlineDelete } from "react-icons/ai";
 import { BsThreeDotsVertical } from "react-icons/bs";
+import { GoCopy } from "react-icons/go";
 import { IoLockClosedOutline, IoLockOpenOutline } from "react-icons/io5";
 
 export const Route = createFileRoute("/")({ component: Home });
@@ -347,7 +349,7 @@ function Home() {
 								<button
 									type="button"
 									key={colorName}
-									className="h-6 w-6 rounded-sm"
+									className="h-6 w-6 rounded-sm cursor-pointer"
 									style={{
 										backgroundColor: color,
 									}}
@@ -381,7 +383,7 @@ function Home() {
 								<button
 									type="button"
 									key={colorName}
-									className="h-6 w-6 rounded-sm"
+									className="h-6 w-6 rounded-sm cursor-pointer"
 									style={{
 										backgroundColor: color,
 									}}
@@ -404,6 +406,25 @@ function Home() {
 								backgroundColor: userState.panelSettings.backgroundColor,
 							}}
 						></div>
+					</div>
+				</section>
+
+				<section className="w-full flex flex-col">
+					<span>Actions</span>
+
+					<div className="flex flex-row justify-start items-center gap-x-2">
+						<button
+						type="button"
+							className="h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100"
+						>
+							<GoCopy  />
+						</button>
+						<button
+						type="button"
+							className="h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100"
+						>
+							<AiOutlineDelete  />
+						</button>
 					</div>
 				</section>
 			</aside>
