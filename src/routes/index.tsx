@@ -41,9 +41,10 @@ function Home() {
 		startY: number;
 	} | null>(null);
 
-	const [nodes, setNodes] = useState([
-		{
-			id: 1,
+	const targetRef = useRef<string | null>(null);
+
+	const [nodes, setNodes] = useState({
+		1: {
 			type: "line",
 			propeties: {
 				css: {
@@ -54,7 +55,7 @@ function Home() {
 			worldX: 4,
 			worldY: 8,
 		},
-	]);
+	});
 
 	/* 
   Groupping system can be implemented from Properties {
@@ -80,6 +81,10 @@ function Home() {
 			cameraX: camera.offsetX,
 			cameraY: camera.offsetY,
 		};
+
+		if (!["lock", "move"].includes(mode)) {
+			targetRef.current = crypto.randomUUID();
+		}
 	};
 
 	const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -100,6 +105,9 @@ function Home() {
 				});
 				break;
 
+			case "line":
+				break;
+
 			case "lock":
 				break;
 
@@ -111,6 +119,7 @@ function Home() {
 	// Make the panRef deactive
 	const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
 		panRef.current = null;
+		targetRef.current = null;
 	};
 
 	// From AI: handleWheel function
@@ -147,8 +156,8 @@ function Home() {
 				tools[mode].containerCss,
 			)}
 		>
-			{nodes.map((object, index) => {
-				const { worldX, worldY, id, propeties, type } = object;
+			{Object.entries(nodes).map(([id, object], index) => {
+				const { worldX, worldY, propeties, type } = object;
 
 				let screenX = camera.zoom * worldX + camera.offsetX;
 				let screenY = camera.zoom * worldY + camera.offsetY;
