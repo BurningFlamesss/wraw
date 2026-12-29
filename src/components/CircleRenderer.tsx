@@ -9,16 +9,10 @@ function CircleRenderer({ node, camera }: { node: unknown; camera: unknown }) {
 		endY: number;
 	};
 
-	const startScreenX = adjustScreen(camera.zoom, circle.startX, camera.offsetX);
-	const startScreenY = adjustScreen(camera.zoom, circle.startY, camera.offsetY);
-	const endScreenX = adjustScreen(camera.zoom, circle.endX, camera.offsetX);
-	const endScreenY = adjustScreen(camera.zoom, circle.endY, camera.offsetY);
-
 	const centerX = (circle.startX + circle.endX) / 2;
-	const centerY = (circle.startX + circle.startY) / 2;
-	const radius = (Math.abs(
-		((circle.endX - circle.startX) ^ 2) + ((circle.startY - circle.startX) ^ 2),
-	) ^ 1/2) / 2;
+	const centerY = (circle.startY + circle.endY) / 2;
+	const radius =
+		Math.hypot(circle.endX - circle.startX, circle.endY - circle.startY) / 2;
 
 	console.log(circle);
 	console.log("Center: ", centerX, " ", centerY, " Radius: ", radius);
@@ -34,18 +28,16 @@ function CircleRenderer({ node, camera }: { node: unknown; camera: unknown }) {
 				pointerEvents: "none",
 			}}
 		>
-			{/* <circle
-				cx={centerX}
-				cy={centerY}
-				r={radius}
+			<circle
+				cx={adjustScreen(camera.zoom, centerX, camera.offsetX)}
+				cy={adjustScreen(camera.zoom, centerY, camera.offsetY)}
+				r={radius * camera.zoom}
+				fill={node.propeties.css.backgroundColor}
 				stroke={node.propeties.css.strokeColor}
 				strokeWidth={node.propeties.css.strokeWidth * camera.zoom}
 				strokeDasharray={node.propeties.css.strokeDasharray}
 				opacity={node.propeties.css.opacity / 100}
-			/> */}
-
-			  <circle cx={adjustScreen(camera.zoom, centerX, camera.offsetX)} cy={adjustScreen(camera.zoom, centerY, camera.offsetY)} r={radius * camera.zoom} fill="white" stroke="black" stroke-width="3" />
-
+			/>
 		</svg>
 	);
 }

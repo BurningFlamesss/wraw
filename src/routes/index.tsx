@@ -152,6 +152,7 @@ function Home() {
 									width: 50,
 									height: 50,
 									strokeColor: userState.panelSettings.strokeColor,
+									backgroundColor: userState.panelSettings.backgroundColor,
 									strokeWidth:
 										userState.panelSettings.strokeWidth / camera.zoom,
 									strokeDasharray: userState.panelSettings.strokeDasharray,
@@ -220,6 +221,7 @@ function Home() {
 									width: 50,
 									height: 50,
 									strokeColor: userState.panelSettings.strokeColor,
+									backgroundColor: userState.panelSettings.backgroundColor,
 									strokeWidth:
 										userState.panelSettings.strokeWidth / camera.zoom,
 									strokeDasharray: userState.panelSettings.strokeDasharray,
@@ -288,6 +290,7 @@ function Home() {
 									width: 50,
 									height: 50,
 									strokeColor: userState.panelSettings.strokeColor,
+									backgroundColor: userState.panelSettings.backgroundColor,
 									strokeWidth:
 										userState.panelSettings.strokeWidth / camera.zoom,
 									strokeDasharray: userState.panelSettings.strokeDasharray,
