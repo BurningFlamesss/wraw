@@ -126,8 +126,39 @@ function Home() {
 
 		setUserState((current) => ({
 			...current,
-			selectedNode: null
-		}))
+			selectedNode: null,
+		}));
+
+		switch (mode) {
+			case "text":
+				setNodes((current) => {
+					const id = crypto.randomUUID();
+
+					const rect = viewportRef.current!.getBoundingClientRect();
+
+					return {
+						...current,
+						[id]: {
+							type: "text",
+							worldX:
+								(event.clientX - rect.left - camera.offsetX) / camera.zoom,
+							worldY: (event.clientY - rect.top - camera.offsetY) / camera.zoom,
+							propeties: {
+								css: {
+									width: 100,
+									height: 40,
+									textSize: 18,
+									content: "",
+								},
+							},
+						},
+					};
+				});
+				break;
+
+			default:
+				break;
+		}
 	};
 
 	const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -583,10 +614,7 @@ function Home() {
 				const screenX = camera.zoom * worldX + camera.offsetX;
 				const screenY = camera.zoom * worldY + camera.offsetY;
 				const isSelected = userState.selectedNode === id;
-				const selectNode = (event: {
-					clientX: number;
-					clientY: number;
-				}) => {
+				const selectNode = (event: { clientX: number; clientY: number }) => {
 					setUserState((current) => ({
 						...current,
 						selectedNode: id,
@@ -656,6 +684,25 @@ function Home() {
 
 				const css = propeties.css as { width: number; height: number };
 
+				if (type === "text") {
+					return (
+						<div
+							key={`nodes-${index}`}
+							style={{
+								position: "absolute",
+								top: screenY,
+								left: screenX,
+								width: css.width * camera.zoom,
+								height: css.height * camera.zoom,
+								border: "2px dotted blue",
+
+								zIndex: 1,
+								cursor: "pointer",
+							}}
+						></div>
+					);
+				}
+
 				return (
 					<canvas
 						key={`nodes-${index}`}
@@ -677,7 +724,12 @@ function Home() {
 				);
 			})}
 
-			<header onPointerUp={(e) => e.stopPropagation()} onPointerMove={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()} className="h-108 w-14 absolute right-6 top-1/2 -translate-y-1/2 rounded-2xl border-2 flex flex-col justify-between items-center py-2 z-100000000000 bg-white select-none">
+			<header
+				onPointerUp={(e) => e.stopPropagation()}
+				onPointerMove={(e) => e.stopPropagation()}
+				onPointerDown={(e) => e.stopPropagation()}
+				className="h-108 w-14 absolute right-6 top-1/2 -translate-y-1/2 rounded-2xl border-2 flex flex-col justify-between items-center py-2 z-100000000000 bg-white select-none"
+			>
 				<button
 					type="button"
 					onClick={() => setMode((current) => "lock")}
@@ -727,11 +779,21 @@ function Home() {
 				</button>
 			</header>
 
-			<footer onPointerUp={(e) => e.stopPropagation()} onPointerMove={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()} className="h-10 w-20 absolute bottom-4 right-4 rounded-2xl border-2 flex flex-row justify-center items-center px-2 z-100000000000 bg-white select-none">
+			<footer
+				onPointerUp={(e) => e.stopPropagation()}
+				onPointerMove={(e) => e.stopPropagation()}
+				onPointerDown={(e) => e.stopPropagation()}
+				className="h-10 w-20 absolute bottom-4 right-4 rounded-2xl border-2 flex flex-row justify-center items-center px-2 z-100000000000 bg-white select-none"
+			>
 				{Math.floor(camera.zoom * 100)}%
 			</footer>
 
-			<aside onPointerUp={(e) => e.stopPropagation()} onPointerMove={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()} className="h-148 w-52 absolute left-4 top-1/2 -translate-y-1/2 rounded-2xl border-2 flex flex-col justify-start items-center py-2 px-2 gap-y-2 z-100000000000 bg-white select-none">
+			<aside
+				onPointerUp={(e) => e.stopPropagation()}
+				onPointerMove={(e) => e.stopPropagation()}
+				onPointerDown={(e) => e.stopPropagation()}
+				className="h-148 w-52 absolute left-4 top-1/2 -translate-y-1/2 rounded-2xl border-2 flex flex-col justify-start items-center py-2 px-2 gap-y-2 z-100000000000 bg-white select-none"
+			>
 				<section className="w-full flex flex-col">
 					<span>Stroke</span>
 
