@@ -19,6 +19,44 @@ const ScreenWidth = 1536;
 const ScreenHeight = 751;
 const MaxZoom = 30;
 const MinZoom = 0.03;
+const CopyOffset = 100;
+
+function clonePropertiesWithOffset(
+	type: string,
+	properties: Record<string, string | object | number | boolean>,
+	dx: number,
+	dy: number,
+) {
+	const clone = structuredClone(properties);
+
+	if (["line", "circle", "rectangle"].includes(type)) {
+		const shape = clone[type] as
+			| { startX: number; startY: number; endX: number; endY: number }
+			| undefined;
+
+		if (shape) {
+			shape.startX += dx;
+			shape.startY += dy;
+			shape.endX += dx;
+			shape.endY += dy;
+		}
+	}
+
+	if (type === "pencil") {
+		const pencil = clone.pencil as
+			| { points: { x: number; y: number }[] }
+			| undefined;
+
+		if (pencil) {
+			pencil.points = pencil.points.map((point) => ({
+				x: point.x + dx,
+				y: point.y + dy,
+			}));
+		}
+	}
+
+	return clone;
+}
 
 function Home() {
 	const viewportRef = useRef<HTMLDivElement>(null);
@@ -801,24 +839,40 @@ function Home() {
 
 					<div className="flex flex-row justify-start items-center gap-x-2">
 						<button
-							onClick={() =>
-								setNodes((current) => {
-									if (!userState.selectedNode) {
-										return current;
-									}
+							onClick={() => {
+								const selectedId = userState.selectedNode;
 
-									const target = nodes[userState.selectedNode];
+								if (!selectedId) {
+									return;
+								}
 
-									return {
-										...current,
-										[crypto.randomUUID()]: {
-											...target,
-											worldX: target.worldX + 100,
-											worldY: target.worldY + 100,
-										},
-									};
-								})
-							}
+								const target = nodes[selectedId];
+
+								if (!target) {
+									return;
+								}
+
+								const newId = crypto.randomUUID();
+
+								setNodes((current) => ({
+									...current,
+									[newId]: {
+										...target,
+										propeties: clonePropertiesWithOffset(
+											target.type,
+											target.propeties,
+											CopyOffset,
+											CopyOffset,
+										),
+										worldX: target.worldX + CopyOffset,
+										worldY: target.worldY + CopyOffset,
+									},
+								}));
+								setUserState((current) => ({
+									...current,
+									selectedNode: newId,
+								}));
+							}}
 							type="button"
 							className="h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100"
 						>
