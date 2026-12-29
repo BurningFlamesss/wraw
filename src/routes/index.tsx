@@ -150,8 +150,12 @@ function Home() {
 									width: 50,
 									height: 50,
 									strokeColor: userState.panelSettings.strokeColor,
-									strokeWidth: userState.panelSettings.strokeWidth / camera.zoom,
-									strokeDasharray: strokeDasharray[userState.panelSettings.strokeDasharray].dash
+									strokeWidth:
+										userState.panelSettings.strokeWidth / camera.zoom,
+									strokeDasharray:
+										strokeDasharray[userState.panelSettings.strokeDasharray]
+											.dash,
+									opacity: userState.panelSettings.opacity,
 								},
 								line: {
 									startX: target.startX,
@@ -485,7 +489,20 @@ function Home() {
 					<span>Opacity</span>
 
 					<div className="flex flex-col justify-start items-center gap-x-2">
-						<input value={100} className="cursor-pointer w-full" type="range" />
+						<input
+							onChange={(e) =>
+								setUserState((current) => ({
+									...current,
+									panelSettings: {
+										...current.panelSettings,
+										opacity: +e.target.value,
+									},
+								}))
+							}
+							value={userState.panelSettings.opacity}
+							className="cursor-pointer w-full"
+							type="range"
+						/>
 						<div className="w-full flex flex-row items-center justify-between">
 							<span>0%</span>
 							<span></span>

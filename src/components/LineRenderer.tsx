@@ -33,6 +33,7 @@ function LineRenderer({ node, camera }: { node: unknown; camera: unknown }) {
 				stroke={node.propeties.css.strokeColor}
 				strokeWidth={node.propeties.css.strokeWidth * camera.zoom}
                 strokeDasharray={node.propeties.css.strokeDasharray}
+                opacity={node.propeties.css.opacity / 100}
 			/>
 		</svg>
 	);
