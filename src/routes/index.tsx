@@ -1,6 +1,6 @@
 import LineRenderer from "#/components/LineRenderer.tsx";
 import { colors } from "#/constants/colors.ts";
-import { strokeWidth } from "#/constants/renders.ts";
+import { strokeStyle, strokeWidth } from "#/constants/renders.ts";
 import { tools, type Modes } from "#/constants/tools.ts";
 import { cn } from "#/lib/utils.ts";
 import { createFileRoute } from "@tanstack/react-router";
@@ -447,30 +447,36 @@ function Home() {
 					<span>Stroke Style</span>
 
 					<div className="flex flex-row justify-start items-center gap-x-2">
-						<button
-							type="button"
-							className="h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100"
-						>
-							<span className="w-4 h-px bg-black" />
-						</button>
-						<button
-							type="button"
-							className="h-8 w-8 rounded-sm border flex items-center justify-center gap-x-1 cursor-pointer hover:bg-gray-100"
-						>
-							<span className="w-1.25 h-px bg-black" />
-							<span className="w-1.25 h-px bg-black" />
-							<span className="w-1.25 h-px bg-black" />
-						</button>
-						<button
-							type="button"
-							className="h-8 w-8 rounded-sm border flex items-center justify-center gap-x-0.5 cursor-pointer hover:bg-gray-100"
-						>
-							<span className="w-0.75 h-px bg-black" />
-							<span className="w-0.75 h-px bg-black" />
-							<span className="w-0.75 h-px bg-black" />
-							<span className="w-0.75 h-px bg-black" />
-							<span className="w-0.75 h-px bg-black" />
-						</button>
+						{Object.entries(strokeStyle).map(([tier, style], index) => {
+							return (
+								<button
+									onClick={() =>
+										setUserState((current) => ({
+											...current,
+											panelSettings: {
+												...current.panelSettings,
+												strokeStyle: tier as "normal" | "dashed" | "dotted",
+											},
+										}))
+									}
+									key={`stroke-style-${index}`}
+									type="button"
+									className={cn(
+										"h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100",
+										style.gap,
+									)}
+								>
+									{Array.from({ length: style.number }).map(() => {
+										return (
+											<span
+												key={`stroke-style-${tier}-${index}`}
+												className={cn("h-px bg-black", style.className)}
+											/>
+										);
+									})}
+								</button>
+							);
+						})}
 					</div>
 				</section>
 
