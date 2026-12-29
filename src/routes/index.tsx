@@ -1,5 +1,6 @@
 import LineRenderer from "#/components/LineRenderer.tsx";
 import { colors } from "#/constants/colors.ts";
+import { strokeWidth } from "#/constants/renders.ts";
 import { tools, type Modes } from "#/constants/tools.ts";
 import { cn } from "#/lib/utils.ts";
 import { createFileRoute } from "@tanstack/react-router";
@@ -30,12 +31,18 @@ function Home() {
 		panelSettings: {
 			strokeColor: string;
 			backgroundColor: string;
+			strokeWidth: number;
+			strokeStyle: "normal" | "dotted" | "dashed";
+			opacity: number;
 		};
 	}>({
 		selectedNode: null,
 		panelSettings: {
 			strokeColor: colors.black,
 			backgroundColor: colors.black,
+			strokeWidth: 2,
+			strokeStyle: "normal",
+			opacity: 100,
 		},
 	});
 
@@ -143,7 +150,7 @@ function Home() {
 									width: 50,
 									height: 50,
 									strokeColor: userState.panelSettings.strokeColor,
-									strokeWidth: 2,
+									strokeWidth: userState.panelSettings.strokeWidth,
 								},
 								line: {
 									startX: target.startX,
@@ -413,24 +420,26 @@ function Home() {
 					<span>Stroke Width</span>
 
 					<div className="flex flex-row justify-start items-center gap-x-2">
-						<button
-							type="button"
-							className="h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100"
-						>
-							<span className="w-4 h-px bg-black" />
-						</button>
-						<button
-							type="button"
-							className="h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100"
-						>
-							<span className="w-4 h-0.5 bg-black" />
-						</button>
-						<button
-							type="button"
-							className="h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100"
-						>
-							<span className="w-4 h-1 bg-black" />
-						</button>
+						{Object.entries(strokeWidth).map(([tier, stroke], index) => {
+							return (
+								<button
+									onClick={() =>
+										setUserState((current) => ({
+											...current,
+											panelSettings: {
+												...current.panelSettings,
+												strokeWidth: stroke.width,
+											},
+										}))
+									}
+									key={`stroke-width-${index}`}
+									type="button"
+									className="h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100"
+								>
+									<span className={cn("w-4 bg-black", stroke.className)} />
+								</button>
+							);
+						})}
 					</div>
 				</section>
 
@@ -468,8 +477,13 @@ function Home() {
 				<section className="w-full flex flex-col">
 					<span>Opacity</span>
 
-					<div className="flex flex-row justify-start items-center gap-x-2">
-						
+					<div className="flex flex-col justify-start items-center gap-x-2">
+						<input value={100} className="cursor-pointer w-full" type="range" />
+						<div className="w-full flex flex-row items-center justify-between">
+							<span>0%</span>
+							<span></span>
+							<span>100%</span>
+						</div>
 					</div>
 				</section>
 
