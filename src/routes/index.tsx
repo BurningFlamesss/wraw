@@ -32,7 +32,11 @@ function Home() {
 		startY: number;
 	} | null>(null);
 
-	const targetRef = useRef<string | null>(null);
+	const targetRef = useRef<{
+		id: string;
+		startX: number;
+		startY: number;
+	} | null>(null);
 
 	const [nodes, setNodes] = useState<
 		Record<
@@ -84,7 +88,12 @@ function Home() {
 		};
 
 		if (!["lock", "move"].includes(mode)) {
-			targetRef.current = crypto.randomUUID();
+			const rect = viewportRef.current!.getBoundingClientRect();
+			targetRef.current = {
+				id: crypto.randomUUID(),
+				startX: (event.clientX - rect.left - camera.offsetX) / camera.zoom,
+				startY: (event.clientY - rect.top - camera.offsetY) / camera.zoom,
+			};
 		}
 	};
 
@@ -107,56 +116,65 @@ function Home() {
 				break;
 
 			case "line": {
-				const id = targetRef.current;
+				const target = targetRef.current;
 
-				if (!id) {
+				if (!target) {
 					return;
 				}
 
-				const node = nodes[id];
-
-				// console.log("Nodes: ", nodes)
-				// console.log("Event: ", event)
+				const rect = viewportRef.current!.getBoundingClientRect();
+				const endX = (event.clientX - rect.left - camera.offsetX) / camera.zoom;
+				const endY = (event.clientY - rect.top - camera.offsetY) / camera.zoom;
+				const node = nodes[target.id];
 
 				if (!node) {
-					setNodes((current) => {
-						if (!panRef.current) {
-							return current;
-						}
-
-						return {
-							...current,
-							[id]: {
-								type: "line",
-								propeties: {
-									css: {
-										width: 50,
-										height: 50,
-									},
-									line: {
-										startX: panRef.current.startX,
-										startY: panRef.current.startY,
-										endX: panRef.current.startX,
-										endY: panRef.current.startY,
-									},
+					setNodes((current) => ({
+						...current,
+						[target.id]: {
+							type: "line",
+							propeties: {
+								css: {
+									width: 50,
+									height: 50,
 								},
-								worldX: panRef.current.startX,
-								worldY: panRef.current.startY,
+								line: {
+									startX: target.startX,
+									startY: target.startY,
+									endX,
+									endY,
+								},
 							},
-						};
-					});
+							worldX: target.startX,
+							worldY: target.startY,
+						},
+					}));
 
 					return;
 				}
 
-				if (!panRef.current) {
-					return;
-				}
+				setNodes((current) => {
+					const currentLine = current[target.id];
 
-				node.propeties.line.endX =
-					panRef.current.cameraX + event.clientX - panRef.current.startX;
-				node.propeties.line.endY =
-					panRef.current.cameraY + event.clientY - panRef.current.startY;
+					if (!currentLine) {
+						return current;
+					}
+
+					return {
+						...current,
+						[target.id]: {
+							...currentLine,
+							propeties: {
+								...currentLine.propeties,
+								line: {
+									startX: target.startX,
+									startY: target.startY,
+									endX,
+									endY,
+								},
+							},
+						},
+					};
+				});
 				break;
 			}
 
@@ -215,27 +233,57 @@ function Home() {
 				let screenY = camera.zoom * worldY + camera.offsetY;
 
 				switch (type) {
-					case "line":
+					case "line": {
+						const line = node.propeties.line as unknown as {
+							startX: number;
+							startY: number;
+							endX: number;
+							endY: number;
+						};
+						const startScreenX = adjustScreen(
+							camera.zoom,
+							line.startX,
+							camera.offsetX,
+						);
+						const startScreenY = adjustScreen(
+							camera.zoom,
+							line.startY,
+							camera.offsetY,
+						);
+						const endScreenX = adjustScreen(
+							camera.zoom,
+							line.endX,
+							camera.offsetX,
+						);
+						const endScreenY = adjustScreen(
+							camera.zoom,
+							line.endY,
+							camera.offsetY,
+						);
+
 						return (
 							<svg
 								key={`nodes-${index}`}
 								style={{
 									position: "absolute",
-									top: screenY,
-									left: screenX,
+									inset: 0,
+									width: "100%",
+									height: "100%",
 									zIndex: 1,
+									pointerEvents: "none",
 								}}
 							>
 								<line
-									x1={node.propeties.line.startX}
-									y1={node.propeties.line.startY}
-									x2={node.propeties.line.endX}
-									y2={node.propeties.line.endY}
+									x1={startScreenX}
+									y1={startScreenY}
+									x2={endScreenX}
+									y2={endScreenY}
 									stroke="black"
-									strokeWidth={2}
+									strokeWidth={2 * camera.zoom}
 								/>
 							</svg>
 						);
+					}
 
 					default:
 						return (
