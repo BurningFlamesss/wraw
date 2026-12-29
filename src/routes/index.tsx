@@ -7,7 +7,7 @@ import { strokeDasharray, strokeWidth } from "#/constants/renders.ts";
 import { tools, type Modes } from "#/constants/tools.ts";
 import { cn } from "#/lib/utils.ts";
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AiOutlineDelete } from "react-icons/ai";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import { GoCopy } from "react-icons/go";
@@ -489,6 +489,34 @@ function Home() {
 			};
 		});
 	}
+
+	useEffect(() => {
+		setNodes((current) => {
+			if (!userState.selectedNode) {
+				return current;
+			}
+
+			const node = current[userState.selectedNode];
+
+			return {
+				...current,
+				[userState.selectedNode]: {
+					...node,
+					propeties: {
+						...node.propeties,
+						css: {
+							...node.propeties.css,
+							strokeColor: userState.panelSettings.strokeColor,
+							backgroundColor: userState.panelSettings.backgroundColor,
+							strokeWidth: userState.panelSettings.strokeWidth / camera.zoom,
+							strokeDasharray: userState.panelSettings.strokeDasharray,
+							opacity: userState.panelSettings.opacity,
+						},
+					},
+				},
+			};
+		});
+	}, [userState]);
 
 	return (
 		<main
