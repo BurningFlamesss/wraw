@@ -38,15 +38,17 @@ function Home() {
 			strokeWidth: number;
 			strokeDasharray: string;
 			opacity: number;
+			textSize: number;
 		};
 	}>({
 		selectedNode: null,
 		panelSettings: {
 			strokeColor: colors.black,
-			backgroundColor: colors.black,
+			backgroundColor: colors.transparent,
 			strokeWidth: 2,
 			strokeDasharray: "none",
 			opacity: 100,
+			textSize: 18
 		},
 	});
 
@@ -145,11 +147,18 @@ function Home() {
 							worldY: (event.clientY - rect.top - camera.offsetY) / camera.zoom,
 							propeties: {
 								css: {
-									width: 100,
-									height: 40,
+									width: 200,
+									height: 50,
+									zIndex: zIndexRef.current++,
+									strokeColor: userState.panelSettings.strokeColor,
+									backgroundColor: userState.panelSettings.backgroundColor,
+									// strokeWidth:
+									// 	userState.panelSettings.strokeWidth / camera.zoom,
+									// strokeDasharray: userState.panelSettings.strokeDasharray,
+									opacity: userState.panelSettings.opacity,
 								},
 								text: {
-									textSize: 18,
+									textSize: userState.panelSettings.textSize,
 									content: "",
 								},
 							},
@@ -717,8 +726,11 @@ function Home() {
 								width: css.width * camera.zoom,
 								height: css.height * camera.zoom,
 								border: content ? "" : "2px dotted blue",
-								zIndex: 1,
+								zIndex: css.zIndex,
 								cursor: "pointer",
+								fontSize: node.propeties.text.textSize,
+								color: css.strokeColor,
+								backgroundColor: css.backgroundColor,
 							}}
 						/>
 					);
@@ -1006,6 +1018,32 @@ function Home() {
 							<span>0%</span>
 							<span></span>
 							<span>100%</span>
+						</div>
+					</div>
+				</section>
+
+				<section className="w-full flex flex-col">
+					<span>Text Size</span>
+
+					<div className="flex flex-col justify-start items-center gap-x-2">
+						<input
+							onChange={(e) =>
+								setUserState((current) => ({
+									...current,
+									panelSettings: {
+										...current.panelSettings,
+										textSize: +e.target.value,
+									},
+								}))
+							}
+							value={userState.panelSettings.textSize}
+							className="cursor-pointer w-full"
+							type="range"
+						/>
+						<div className="w-full flex flex-row items-center justify-between">
+							<span>1px</span>
+							<span></span>
+							<span>96px</span>
 						</div>
 					</div>
 				</section>
