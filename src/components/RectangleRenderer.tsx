@@ -60,7 +60,9 @@ function RectangleRenderer({
 				strokeDasharray={css.strokeDasharray}
 				opacity={css.opacity / 100}
 				style={{
-					filter: isSelected ? "drop-shadow(0 0 3px #60a5fa)" : undefined,
+					// filter: isSelected ? "drop-shadow(0 0 3px #60a5fa)" : undefined,
+					outline: isSelected ? "2px solid #0000ff" : undefined,
+					outlineOffset: "3px"
 				}}
 			/>
 			<rect

@@ -520,7 +520,7 @@ function Home() {
 							isSelected={isSelected}
 							onSelect={selectNode}
 						/>
-					)
+					);
 				}
 
 				const css = propeties.css as { width: number; height: number };
@@ -807,6 +807,17 @@ function Home() {
 							<GoCopy />
 						</button>
 						<button
+							onClick={() => {
+								setNodes((current) => {
+									if (!userState.selectedNode) {
+										return current
+									}
+
+									const nodeElements = Object.entries(current).filter(([id, node]) => id !== userState.selectedNode)
+
+									return Object.fromEntries(nodeElements);
+								});
+							}}
 							type="button"
 							className="h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100"
 						>
