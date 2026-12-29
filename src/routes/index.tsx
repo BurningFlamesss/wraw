@@ -1,20 +1,11 @@
+import VectorRenderer from "#/components/VectorRenderer.tsx";
 import { tools, type Modes } from "#/constants/tools.ts";
+import { adjustScreen } from "#/lib/canvas.ts";
 import { cn } from "#/lib/utils.ts";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { BsCursor, BsThreeDotsVertical } from "react-icons/bs";
-import { FaRegCircle } from "react-icons/fa6";
-import { GoPencil } from "react-icons/go";
-import {
-	IoLockClosedOutline,
-	IoLockOpenOutline,
-	IoTextOutline,
-} from "react-icons/io5";
-import { LuRectangleHorizontal } from "react-icons/lu";
-import { PiHandPalm } from "react-icons/pi";
-import { TfiLayoutLineSolid } from "react-icons/tfi";
-import { VscEraser } from "react-icons/vsc";
-
+import { BsThreeDotsVertical } from "react-icons/bs";
+import { IoLockClosedOutline, IoLockOpenOutline } from "react-icons/io5";
 export const Route = createFileRoute("/")({ component: Home });
 
 const ScreenWidth = 1536;
@@ -55,7 +46,7 @@ function Home() {
 		>
 	>({
 		"1": {
-			type: "line",
+			type: "rectangle",
 			propeties: {
 				css: {
 					height: 30,
@@ -124,20 +115,29 @@ function Home() {
 
 				const node = nodes[id];
 
+				// console.log("Nodes: ", nodes)
+				// console.log("Event: ", event)
+
 				if (!node) {
 					setNodes((current) => {
 						if (!panRef.current) {
 							return current;
 						}
-						
+
 						return {
 							...current,
-							id: {
+							[id]: {
 								type: "line",
 								propeties: {
 									css: {
-										width: 60,
-										height: 60,
+										width: 50,
+										height: 50,
+									},
+									line: {
+										startX: panRef.current.startX,
+										startY: panRef.current.startY,
+										endX: panRef.current.startX,
+										endY: panRef.current.startY,
 									},
 								},
 								worldX: panRef.current.startX,
@@ -148,6 +148,15 @@ function Home() {
 
 					return;
 				}
+
+				if (!panRef.current) {
+					return;
+				}
+
+				node.propeties.line.endX =
+					panRef.current.cameraX + event.clientX - panRef.current.startX;
+				node.propeties.line.endY =
+					panRef.current.cameraY + event.clientY - panRef.current.startY;
 				break;
 			}
 
@@ -199,26 +208,51 @@ function Home() {
 				tools[mode].containerCss,
 			)}
 		>
-			{Object.entries(nodes).map(([id, object], index) => {
-				const { worldX, worldY, propeties, type } = object;
+			{Object.entries(nodes).map(([id, node], index) => {
+				const { worldX, worldY, propeties, type } = node;
 
 				let screenX = camera.zoom * worldX + camera.offsetX;
 				let screenY = camera.zoom * worldY + camera.offsetY;
 
-				return (
-					<canvas
-						key={`nodes-${index}`}
-						style={{
-							position: "absolute",
-							top: screenY,
-							left: screenX,
-							width: propeties.css.width * camera.zoom,
-							height: propeties.css.height * camera.zoom,
-							background: "black",
-							zIndex: 1,
-						}}
-					/>
-				);
+				switch (type) {
+					case "line":
+						return (
+							<svg
+								key={`nodes-${index}`}
+								style={{
+									position: "absolute",
+									top: screenY,
+									left: screenX,
+									zIndex: 1,
+								}}
+							>
+								<line
+									x1={node.propeties.line.startX}
+									y1={node.propeties.line.startY}
+									x2={node.propeties.line.endX}
+									y2={node.propeties.line.endY}
+									stroke="black"
+									strokeWidth={2}
+								/>
+							</svg>
+						);
+
+					default:
+						return (
+							<canvas
+								key={`nodes-${index}`}
+								style={{
+									position: "absolute",
+									top: screenY,
+									left: screenX,
+									width: propeties.css.width * camera.zoom,
+									height: propeties.css.height * camera.zoom,
+									background: "black",
+									zIndex: 1,
+								}}
+							/>
+						);
+				}
 			})}
 
 			<header className="h-108 w-14 absolute right-6 top-1/2 -translate-y-1/2 rounded-2xl border-2 flex flex-col justify-between items-center py-2 z-100 bg-white">
