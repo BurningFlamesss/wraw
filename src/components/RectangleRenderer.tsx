@@ -1,0 +1,84 @@
+import { adjustScreen } from "#/lib/canvas.ts";
+
+type Camera = { zoom: number; offsetX: number; offsetY: number };
+type RendererNode = { propeties: Record<string, unknown> };
+
+function RectangleRenderer({
+	node,
+	camera,
+	isSelected,
+	onSelect,
+}: {
+	node: RendererNode;
+	camera: Camera;
+	isSelected: boolean;
+	onSelect: () => void;
+}) {
+	const rectangle = node.propeties.rectangle as {
+		startX: number;
+		startY: number;
+		endX: number;
+		endY: number;
+	};
+	const css = node.propeties.css as {
+		strokeColor: string;
+		backgroundColor: string;
+		strokeWidth: number;
+		strokeDasharray: string;
+		opacity: number;
+	};
+
+	const x = rectangle.startX;
+	const y = rectangle.startY;
+
+	const width = Math.abs(rectangle.endX - rectangle.startX);
+	const height = Math.abs(rectangle.endY - rectangle.startY);
+
+	const screenX = adjustScreen(camera.zoom, x, camera.offsetX);
+	const screenY = adjustScreen(camera.zoom, y, camera.offsetY);
+
+	return (
+		<svg
+			style={{
+				position: "absolute",
+				inset: 0,
+				width: "100%",
+				height: "100%",
+				overflow: "visible",
+				zIndex: 1,
+				pointerEvents: "none",
+			}}
+		>
+			<rect
+				x={screenX}
+				y={screenY}
+				width={width * camera.zoom}
+				height={height * camera.zoom}
+				fill={css.backgroundColor}
+				stroke={css.strokeColor}
+				strokeWidth={css.strokeWidth * camera.zoom}
+				strokeDasharray={css.strokeDasharray}
+				opacity={css.opacity / 100}
+				style={{
+					filter: isSelected ? "drop-shadow(0 0 3px #60a5fa)" : undefined,
+				}}
+			/>
+			<rect
+				x={screenX}
+				y={screenY}
+				width={width * camera.zoom}
+				height={height * camera.zoom}
+				fill="transparent"
+				stroke="transparent"
+				pointerEvents="all"
+				style={{ cursor: "pointer" }}
+				onPointerDown={(event) => {
+					event.stopPropagation();
+					onSelect();
+				}}
+			/>
+		</svg>
+	);
+}
+
+export default RectangleRenderer;
