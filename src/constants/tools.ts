@@ -12,48 +12,56 @@ export const tools = {
         containerCss: "cursor-grab active:cursor-grabbing",
         icon: PiHandPalm,
         size: 24,
+        pinned: true,
         fn: () => {}
     },
     cursor: {
         containerCss: "cursor-default",
         icon: BsCursor,
         size: 24,
+        pinned: true,
         fn: () => {}
     },
     rectangle: {
         containerCss: "cursor-crosshair",
         icon: LuRectangleHorizontal,
         size: 24,
+        pinned: true,
         fn: () => {}
     },
     circle: {
         containerCss: "cursor-crosshair",
         icon: FaRegCircle,
         size: 22,
+        pinned: true,
         fn: () => {}
     },
     line: {
         containerCss: "cursor-crosshair",
         icon: TfiLayoutLineSolid,
         size: 24,
+        pinned: true,
         fn: () => {}
     },
     pencil: {
         containerCss: "cursor-crosshair",
         icon: GoPencil,
         size: 24,
+        pinned: true,
         fn: () => {}
     },
     text: {
         containerCss: "cursor-text",
         icon: IoTextOutline,
         size: 24,
+        pinned: true,
         fn: () => {}
     },
     eraser: {
         containerCss: "eraser-cursor",
         icon: VscEraser,
         size: 24,
+        pinned: true,
         fn: () => {}
     }
 }

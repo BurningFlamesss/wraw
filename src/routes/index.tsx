@@ -113,7 +113,7 @@ function Home() {
 		const mouseX = e.clientX - rect.left;
 		const mouseY = e.clientY - rect.top;
 
-		const factor = Math.exp(-e.deltaY * 0.001);
+		const factor = Math.exp(-e.deltaY * 0.0005);
 
 		setCamera((current) => {
 			const zoom = Math.min(MaxZoom, Math.max(MinZoom, current.zoom * factor));
@@ -162,7 +162,7 @@ function Home() {
 				);
 			})}
 
-			<header className="h-14 w-108 absolute bottom-6 left-1/2 -translate-x-1/2 rounded-2xl border-2 flex flex-row justify-between items-center px-2 z-100 bg-white">
+			<header className="h-108 w-14 absolute right-6 top-1/2 -translate-y-1/2 rounded-2xl border-2 flex flex-col justify-between items-center py-2 z-100 bg-white">
 				<button
 					type="button"
 					className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl"
@@ -171,6 +171,10 @@ function Home() {
 				</button>
 
 				{Object.entries(tools).map(([name, tool], index) => {
+					if (!tool.pinned) {
+						return
+					}
+
 					const isActive = mode === name;
 
 					return (
@@ -199,6 +203,11 @@ function Home() {
 					<BsThreeDotsVertical size={24} />
 				</button>
 			</header>
+
+			<nav className="h-10 w-20 absolute bottom-4 right-4 rounded-2xl border-2 flex flex-row justify-center items-center px-2 z-100 bg-white">
+				{Math.floor(camera.zoom * 100)}%
+			</nav>
+
 		</main>
 	);
 }
