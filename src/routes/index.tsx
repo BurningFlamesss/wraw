@@ -6,6 +6,8 @@ import TextRenderer from "#/components/TextRenderer.tsx";
 import { colors } from "#/constants/colors.ts";
 import { strokeDasharray, strokeWidth } from "#/constants/renders.ts";
 import { tools, type Modes } from "#/constants/tools.ts";
+import type { Point } from "#/lib/canvas.ts";
+import { nodeIntersectsSegment } from "#/lib/intersection.ts";
 import { cn } from "#/lib/utils.ts";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -49,7 +51,7 @@ function Home() {
 			strokeWidth: 2,
 			strokeDasharray: "none",
 			opacity: 100,
-			textSize: 18
+			textSize: 18,
 		},
 	});
 
@@ -68,6 +70,8 @@ function Home() {
 		startX: number;
 		startY: number;
 	} | null>(null);
+
+	const eraserRef = useRef<Point | null>(null);
 
 	const dragRef = useRef<{
 		id: string;
@@ -107,6 +111,24 @@ function Home() {
   }
   */
 
+	const eraseAlongSegment = (from: Point, to: Point) => {
+		const tolerance = 8 / camera.zoom;
+
+		setNodes((current) => {
+			let changed = false;
+			const next = { ...current };
+
+			for (const [id, node] of Object.entries(current)) {
+				if (nodeIntersectsSegment(node, from, to, tolerance)) {
+					delete next[id];
+					changed = true;
+				}
+			}
+
+			return changed ? next : current;
+		});
+	};
+
 	// Make the panRef active
 	const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
 		panRef.current = {
@@ -117,7 +139,7 @@ function Home() {
 			cameraY: camera.offsetY,
 		};
 
-		if (!["lock", "move", "cursor"].includes(mode)) {
+		if (!["lock", "move", "cursor", "eraser"].includes(mode)) {
 			const rect = viewportRef.current!.getBoundingClientRect();
 
 			targetRef.current = {
@@ -167,6 +189,18 @@ function Home() {
 					};
 				});
 				break;
+
+			case "eraser": {
+				const rect = viewportRef.current!.getBoundingClientRect();
+				const point = {
+					x: (event.clientX - rect.left - camera.offsetX) / camera.zoom,
+					y: (event.clientY - rect.top - camera.offsetY) / camera.zoom,
+				};
+
+				eraserRef.current = point;
+				eraseAlongSegment(point, point);
+				break;
+			}
 
 			default:
 				break;
@@ -503,75 +537,15 @@ function Home() {
 			}
 
 			case "eraser": {
-				const target = targetRef.current;
-
-				if (!target) {
-					return;
-				}
-
 				const rect = viewportRef.current!.getBoundingClientRect();
-				const endX = (event.clientX - rect.left - camera.offsetX) / camera.zoom;
-				const endY = (event.clientY - rect.top - camera.offsetY) / camera.zoom;
-				const node = nodes[target.id];
+				const point = {
+					x: (event.clientX - rect.left - camera.offsetX) / camera.zoom,
+					y: (event.clientY - rect.top - camera.offsetY) / camera.zoom,
+				};
+				const previous = eraserRef.current ?? point;
 
-				if (!node) {
-					setNodes((current) => ({
-						...current,
-						[target.id]: {
-							type: "eraser",
-							propeties: {
-								css: {
-									zIndex: zIndexRef.current++,
-									strokeColor: userState.panelSettings.strokeColor,
-									backgroundColor: userState.panelSettings.backgroundColor,
-									strokeWidth:
-										userState.panelSettings.strokeWidth / camera.zoom,
-									strokeDasharray: userState.panelSettings.strokeDasharray,
-									opacity: userState.panelSettings.opacity,
-								},
-								eraser: {
-									points: [
-										{
-											x: target.startX,
-											y: target.startY,
-										},
-									],
-								},
-							},
-							worldX: target.startX,
-							worldY: target.startY,
-						},
-					}));
-
-					return;
-				}
-
-				setNodes((current) => {
-					const currentLine = current[target.id];
-
-					if (!currentLine) {
-						return current;
-					}
-
-					return {
-						...current,
-						[target.id]: {
-							...currentLine,
-							propeties: {
-								...currentLine.propeties,
-								eraser: {
-									points: [
-										...currentLine.propeties.eraser.points,
-										{
-											x: endX,
-											y: endY,
-										},
-									],
-								},
-							},
-						},
-					};
-				});
+				eraseAlongSegment(previous, point);
+				eraserRef.current = point;
 				break;
 			}
 
@@ -584,14 +558,11 @@ function Home() {
 	};
 
 	// Make the panRef deactive
-	const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+	const handlePointerUp = () => {
 		panRef.current = null;
 		targetRef.current = null;
 		dragRef.current = null;
-
-		if (mode === "eraser") {
-			
-		}
+		eraserRef.current = null;
 	};
 
 	// From AI: handleWheel function
@@ -720,6 +691,22 @@ function Home() {
 				const screenY = camera.zoom * worldY + camera.offsetY;
 				const isSelected = userState.selectedNode === id;
 				const selectNode = (event: { clientX: number; clientY: number }) => {
+					if (mode === "eraser") {
+						const rect = viewportRef.current!.getBoundingClientRect();
+						const point = {
+							x: (event.clientX - rect.left - camera.offsetX) / camera.zoom,
+							y: (event.clientY - rect.top - camera.offsetY) / camera.zoom,
+						};
+
+						setUserState((current) => ({
+							...current,
+							selectedNode: null,
+						}));
+						eraserRef.current = point;
+						eraseAlongSegment(point, point);
+						return;
+					}
+
 					setUserState((current) => ({
 						...current,
 						selectedNode: id,
@@ -826,6 +813,39 @@ function Home() {
 												text: {
 													...currentText,
 													content,
+												},
+											},
+										},
+									};
+								});
+							}}
+							onSizeChange={(width, height) => {
+								setNodes((current) => {
+									const currentNode = current[id];
+
+									if (!currentNode) {
+										return current;
+									}
+
+									const css = currentNode.propeties.css as {
+										width?: number;
+										height?: number;
+									};
+
+									if (css.width === width && css.height === height) {
+										return current;
+									}
+
+									return {
+										...current,
+										[id]: {
+											...currentNode,
+											propeties: {
+												...currentNode.propeties,
+												css: {
+													...css,
+													width,
+													height,
 												},
 											},
 										},

@@ -21,12 +21,14 @@ function TextRenderer({
 	isSelected,
 	onSelect,
 	onContentChange,
+	onSizeChange,
 }: {
 	node: RendererNode;
 	camera: Camera;
 	isSelected: boolean;
 	onSelect: (event: { clientX: number; clientY: number }) => void;
 	onContentChange: (content: string) => void;
+	onSizeChange: (width: number, height: number) => void;
 }) {
 	const css = node.propeties.css as {
 		zIndex: number;
@@ -60,6 +62,7 @@ function TextRenderer({
 				? current
 				: { width, height },
 		);
+		onSizeChange(width / camera.zoom, height / camera.zoom);
 	}, [text.content, text.textSize, camera.zoom]);
 
 	const screenX = adjustScreen(camera.zoom, node.worldX, camera.offsetX);
