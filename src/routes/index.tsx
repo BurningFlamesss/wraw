@@ -32,7 +32,7 @@ function Home() {
 			strokeColor: string;
 			backgroundColor: string;
 			strokeWidth: number;
-			strokeDasharray: "normal" | "dotted" | "dashed";
+			strokeDasharray: string;
 			opacity: number;
 		};
 	}>({
@@ -41,7 +41,7 @@ function Home() {
 			strokeColor: colors.black,
 			backgroundColor: colors.black,
 			strokeWidth: 2,
-			strokeDasharray: "normal",
+			strokeDasharray: "none",
 			opacity: 100,
 		},
 	});
@@ -152,9 +152,7 @@ function Home() {
 									strokeColor: userState.panelSettings.strokeColor,
 									strokeWidth:
 										userState.panelSettings.strokeWidth / camera.zoom,
-									strokeDasharray:
-										strokeDasharray[userState.panelSettings.strokeDasharray]
-											.dash,
+									strokeDasharray: userState.panelSettings.strokeDasharray,
 									opacity: userState.panelSettings.opacity,
 								},
 								line: {
@@ -439,12 +437,28 @@ function Home() {
 									}
 									key={`stroke-width-${index}`}
 									type="button"
-									className="h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100"
+									className={cn(
+										"h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100",
+									)}
 								>
 									<span className={cn("w-4 bg-black", stroke.className)} />
 								</button>
 							);
 						})}
+
+						<button
+							type="button"
+							className={cn(
+								"h-10 w-10 ml-auto rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100",
+							)}
+						>
+							<span
+								className={cn("w-4 bg-black")}
+								style={{
+									height: userState.panelSettings.strokeWidth,
+								}}
+							/>
+						</button>
 					</div>
 				</section>
 
@@ -460,7 +474,7 @@ function Home() {
 											...current,
 											panelSettings: {
 												...current.panelSettings,
-												strokeDasharray: tier as "normal" | "dashed" | "dotted",
+												strokeDasharray: dasharray.dash,
 											},
 										}))
 									}
@@ -482,6 +496,26 @@ function Home() {
 								</button>
 							);
 						})}
+						<button
+							type="button"
+							className={cn(
+								"h-10 w-10 ml-auto rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100",
+							)}
+						>
+							<span className="inline-flex">
+								<svg width="40" height="40">
+									<line
+										x1="5"
+										y1="20"
+										x2="35"
+										y2="20"
+										stroke="black"
+										strokeWidth="1"
+										strokeDasharray={userState.panelSettings.strokeDasharray}
+									/>
+								</svg>
+							</span>
+						</button>
 					</div>
 				</section>
 
