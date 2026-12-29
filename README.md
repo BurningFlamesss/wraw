@@ -2,13 +2,16 @@
 
 ![Status Version](https://img.shields.io/badge/Status-Live-blue.svg)
 ![Status Version](https://img.shields.io/badge/Type-Draw-087f8d)
-![Status Version](https://img.shields.io/badge/Shipped_Hideout-blue.svg)
+![Status Version](https://img.shields.io/badge/Shipped-Hideout-blue.svg)
 
 Why Draw when you can Wraw
 
 ## Demo
 
-[DEMO]()
+[DEMO](https://wraw-omega.vercel.app/)
+
+<img width="1920" height="938" alt="image" src="https://github.com/user-attachments/assets/b99d850d-da6c-4aba-b445-12f38e6bcdc4" />
+
 
 ---
 
@@ -103,7 +106,14 @@ In `Wraw #7`; at somewhere 36 minutes, I forgot to stop it so 2-3 minutes may ha
 
 I believe twice, I started coding but forgot to start lapse, so 20-30 minutes in lapse may be missing (Sorry for that).
 
-- 
+- https://lapse.hackclub.com/timelapse/S0g-vQ1zRai2
+- https://lapse.hackclub.com/timelapse/xoKVMyh8CNOS
+- https://lapse.hackclub.com/timelapse/YiA8axRorLtp
+- https://lapse.hackclub.com/timelapse/uDkuCrCv9ySs
+- https://lapse.hackclub.com/timelapse/klw-cGgtZw2O
+- https://lapse.hackclub.com/timelapse/6SQbwIt7N3Go
+- [https://lapse.hackclub.com/timelapse/STzV4bJK1cS_](https://lapse.hackclub.com/timelapse/STzV4bJK1cS_)
+- https://lapse.hackclub.com/timelapse/IRMuKcz1V-fz
 
 ## Kairos and Hackatime
 
