@@ -12,7 +12,7 @@ function CircleRenderer({
 	node: RendererNode;
 	camera: Camera;
 	isSelected: boolean;
-	onSelect: () => void;
+	onSelect: (event: { clientX: number; clientY: number }) => void;
 }) {
 	const circle = node.propeties.circle as {
 		startX: number;
@@ -75,8 +75,8 @@ function CircleRenderer({
 				pointerEvents="all"
 				style={{ cursor: "pointer" }}
 				onPointerDown={(event) => {
-					// event.stopPropagation();
-					onSelect();
+					event.stopPropagation();
+					onSelect(event);
 				}}
 			/>
 		</svg>

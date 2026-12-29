@@ -12,7 +12,7 @@ function RectangleRenderer({
 	node: RendererNode;
 	camera: Camera;
 	isSelected: boolean;
-	onSelect: () => void;
+	onSelect: (event: { clientX: number; clientY: number }) => void;
 }) {
 	const rectangle = node.propeties.rectangle as {
 		startX: number;
@@ -76,8 +76,8 @@ function RectangleRenderer({
 				pointerEvents="all"
 				style={{ cursor: "pointer" }}
 				onPointerDown={(event) => {
-					// event.stopPropagation();
-					onSelect();
+					event.stopPropagation();
+					onSelect(event);
 				}}
 			/>
 		</svg>

@@ -12,7 +12,7 @@ function LineRenderer({
 	node: RendererNode;
 	camera: Camera;
 	isSelected: boolean;
-	onSelect: () => void;
+	onSelect: (event: { clientX: number; clientY: number }) => void;
 }) {
 	const line = node.propeties.line as {
 		startX: number;
@@ -64,14 +64,13 @@ function LineRenderer({
 				y1={startScreenY}
 				x2={endScreenX}
 				y2={endScreenY}
-				stroke="transparent"
+				stroke="rgba(0, 0, 0, 0.001)"
 				strokeWidth={Math.max(12, strokeWidth + 8)}
 				strokeLinecap="round"
-				pointerEvents="stroke"
-				style={{ cursor: "pointer" }}
+				style={{ cursor: "pointer", pointerEvents: "stroke" }}
 				onPointerDown={(event) => {
-					// event.stopPropagation();
-					onSelect();
+					event.stopPropagation();
+					onSelect(event);
 				}}
 			/>
 		</svg>

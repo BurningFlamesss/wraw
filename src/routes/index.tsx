@@ -66,6 +66,15 @@ function Home() {
 		startY: number;
 	} | null>(null);
 
+	const dragRef = useRef<{
+		id: string;
+		startClientX: number;
+		startClientY: number;
+		properties: Record<string, string | object | number | boolean>;
+		worldX: number;
+		worldY: number;
+	} | null>(null);
+
 	const zIndexRef = useRef<number>(1);
 
 	const [nodes, setNodes] = useState<
@@ -105,7 +114,7 @@ function Home() {
 			cameraY: camera.offsetY,
 		};
 
-		if (!["lock", "move"].includes(mode)) {
+		if (!["lock", "move", "cursor"].includes(mode)) {
 			const rect = viewportRef.current!.getBoundingClientRect();
 
 			targetRef.current = {
@@ -114,9 +123,46 @@ function Home() {
 				startY: (event.clientY - rect.top - camera.offsetY) / camera.zoom,
 			};
 		}
+
+		setUserState((current) => ({
+			...current,
+			selectedNode: null
+		}))
 	};
 
 	const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+		const drag = dragRef.current;
+
+		if (drag) {
+			const dx = (event.clientX - drag.startClientX) / camera.zoom;
+			const dy = (event.clientY - drag.startClientY) / camera.zoom;
+
+			setNodes((current) => {
+				const node = current[drag.id];
+
+				if (!node) {
+					return current;
+				}
+
+				return {
+					...current,
+					[drag.id]: {
+						...node,
+						propeties: clonePropertiesWithOffset(
+							node.type,
+							drag.properties,
+							dx,
+							dy,
+						),
+						worldX: drag.worldX + dx,
+						worldY: drag.worldY + dy,
+					},
+				};
+			});
+
+			return;
+		}
+
 		switch (mode) {
 			case "move":
 				setCamera((current) => {
@@ -134,37 +180,8 @@ function Home() {
 				});
 				break;
 
-			case "cursor": {
-				setNodes((current) => {
-					if (!userState.selectedNode) {
-						return current;
-					}
-
-					const node = current[userState.selectedNode];
-					const rect = viewportRef.current!.getBoundingClientRect();
-					const endX =
-						(event.clientX - rect.left - camera.offsetX) / camera.zoom;
-					const endY =
-						(event.clientY - rect.top - camera.offsetY) / camera.zoom;
-
-					return {
-						...current,
-						[userState.selectedNode]: {
-							...node,
-							propeties: {
-								...node.propeties,
-								line: {
-									startX: node.worldX,
-									startY: node.worldY,
-									endX,
-									endY,
-								},
-							},
-						},
-					};
-				});
-				return;
-			}
+			case "cursor":
+				break;
 			case "line": {
 				const target = targetRef.current;
 
@@ -454,6 +471,7 @@ function Home() {
 	const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
 		panRef.current = null;
 		targetRef.current = null;
+		dragRef.current = null;
 	};
 
 	// From AI: handleWheel function
@@ -545,8 +563,6 @@ function Home() {
 			}
 		}
 
-		clone.css.zIndex = zIndexRef.current++;
-
 		return clone;
 	}
 
@@ -567,11 +583,28 @@ function Home() {
 				const screenX = camera.zoom * worldX + camera.offsetX;
 				const screenY = camera.zoom * worldY + camera.offsetY;
 				const isSelected = userState.selectedNode === id;
-				const selectNode = () =>
+				const selectNode = (event: {
+					clientX: number;
+					clientY: number;
+				}) => {
 					setUserState((current) => ({
 						...current,
 						selectedNode: id,
 					}));
+
+					if (mode === "lock") {
+						return;
+					}
+
+					dragRef.current = {
+						id,
+						startClientX: event.clientX,
+						startClientY: event.clientY,
+						properties: structuredClone(node.propeties),
+						worldX: node.worldX,
+						worldY: node.worldY,
+					};
+				};
 
 				if (type === "line") {
 					return (
@@ -627,8 +660,8 @@ function Home() {
 					<canvas
 						key={`nodes-${index}`}
 						onPointerDown={(event) => {
-							// event.stopPropagation();
-							selectNode();
+							event.stopPropagation();
+							selectNode(event);
 						}}
 						style={{
 							position: "absolute",
@@ -913,17 +946,20 @@ function Home() {
 								}
 
 								const newId = crypto.randomUUID();
+								const properties = clonePropertiesWithOffset(
+									target.type,
+									target.propeties,
+									CopyOffset,
+									CopyOffset,
+								);
+								(properties.css as { zIndex: number }).zIndex =
+									zIndexRef.current++;
 
 								setNodes((current) => ({
 									...current,
 									[newId]: {
 										...target,
-										propeties: clonePropertiesWithOffset(
-											target.type,
-											target.propeties,
-											CopyOffset,
-											CopyOffset,
-										),
+										propeties: properties,
 										worldX: target.worldX + CopyOffset,
 										worldY: target.worldY + CopyOffset,
 									},

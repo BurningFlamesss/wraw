@@ -12,7 +12,7 @@ function PencilRenderer({
 	node: RendererNode;
 	camera: Camera;
 	isSelected: boolean;
-	onSelect: () => void;
+	onSelect: (event: { clientX: number; clientY: number }) => void;
 }) {
 	const pencil = node.propeties.pencil as { points: Point[] };
 	const css = node.propeties.css as {
@@ -51,16 +51,15 @@ function PencilRenderer({
 			/>
 			<path
 				d={pathString}
-				stroke="transparent"
+				stroke="rgba(0, 0, 0, 0.001)"
 				strokeWidth={Math.max(12, strokeWidth + 8)}
 				strokeLinecap="round"
 				strokeLinejoin="round"
 				fill="none"
-				pointerEvents="stroke"
-				style={{ cursor: "pointer" }}
+				style={{ cursor: "pointer", pointerEvents: "stroke" }}
 				onPointerDown={(event) => {
-					// event.stopPropagation();
-					onSelect();
+					event.stopPropagation();
+					onSelect(event);
 				}}
 			/>
 		</svg>
