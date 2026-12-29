@@ -195,6 +195,10 @@ function Home() {
 
 	// From AI: handleWheel function
 	function handleWheel(e: React.WheelEvent<HTMLDivElement>) {
+		if (mode === "lock") {
+			return
+		}
+		
 		const rect = viewportRef.current!.getBoundingClientRect();
 
 		const mouseX = e.clientX - rect.left;
