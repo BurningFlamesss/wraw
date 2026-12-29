@@ -1,13 +1,20 @@
 import { BsCursor } from "react-icons/bs";
 import { FaRegCircle } from "react-icons/fa6";
 import { GoPencil } from "react-icons/go";
-import { IoTextOutline } from "react-icons/io5";
+import { IoLockOpenOutline, IoTextOutline } from "react-icons/io5";
 import { LuRectangleHorizontal } from "react-icons/lu";
 import { PiHandPalm } from "react-icons/pi";
 import { TfiLayoutLineSolid } from "react-icons/tfi";
 import { VscEraser } from "react-icons/vsc";
 
 export const tools = {
+    lock: {
+        containerCss: "cursor-disable",
+        icon: IoLockOpenOutline,
+        size: 24,
+        pinned: false,
+        fn: () => {}
+    },
     move: {
         containerCss: "cursor-grab active:cursor-grabbing",
         icon: PiHandPalm,

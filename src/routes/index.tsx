@@ -5,7 +5,11 @@ import { useRef, useState } from "react";
 import { BsCursor, BsThreeDotsVertical } from "react-icons/bs";
 import { FaRegCircle } from "react-icons/fa6";
 import { GoPencil } from "react-icons/go";
-import { IoLockOpenOutline, IoTextOutline } from "react-icons/io5";
+import {
+	IoLockClosedOutline,
+	IoLockOpenOutline,
+	IoTextOutline,
+} from "react-icons/io5";
 import { LuRectangleHorizontal } from "react-icons/lu";
 import { PiHandPalm } from "react-icons/pi";
 import { TfiLayoutLineSolid } from "react-icons/tfi";
@@ -96,6 +100,9 @@ function Home() {
 				});
 				break;
 
+			case "lock":
+				break;
+
 			default:
 				break;
 		}
@@ -165,14 +172,22 @@ function Home() {
 			<header className="h-108 w-14 absolute right-6 top-1/2 -translate-y-1/2 rounded-2xl border-2 flex flex-col justify-between items-center py-2 z-100 bg-white">
 				<button
 					type="button"
-					className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl"
+					onClick={() => setMode((current) => "lock")}
+					className={cn(
+						"cursor-pointer hover:bg-gray-50 p-2 rounded-2xl",
+						mode === "lock" ? "bg-gray-100" : "",
+					)}
 				>
-					<IoLockOpenOutline size={24} />
+					{mode === "lock" ? (
+						<IoLockClosedOutline size={24} />
+					) : (
+						<IoLockOpenOutline size={24} />
+					)}
 				</button>
 
 				{Object.entries(tools).map(([name, tool], index) => {
 					if (!tool.pinned) {
-						return
+						return;
 					}
 
 					const isActive = mode === name;
@@ -207,7 +222,6 @@ function Home() {
 			<nav className="h-10 w-20 absolute bottom-4 right-4 rounded-2xl border-2 flex flex-row justify-center items-center px-2 z-100 bg-white">
 				{Math.floor(camera.zoom * 100)}%
 			</nav>
-
 		</main>
 	);
 }
