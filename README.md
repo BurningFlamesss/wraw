@@ -10,36 +10,37 @@ Why Draw when you can Wraw
 
 ## Features
 
--
+- Scroll Button - Zoom in/out the canvas
 
 ### Tools
 
-- Lock
-- Move
-- Cursor
-- Rectangle
-- Circle
-- Line
-- Pencil
-- Pen
-- Text
-- Eraser
+- Lock (Locks the canvas, so nothing can be moved, and canvas can't be zoomed or moved)
+- Move (Allows the nodes or canvas to move from one place to another)
+- Cursor (Canvas can't be zoomed or moved, nodes can be moved)
+- Rectangle (Creates rectangle)
+- Circle (Creates Circle)
+- Line (Creates Line)
+- Pencil (Create very sensitive pencil strokes)
+- Pen (yet to be implemented)
+- Text (Creates a box that holds text)
+- Eraser (Delete the node which is touched by the eraser)
 
 ### Styling Options
 
-- Stroke Color
-- Background Color
-- Stroke Width
-- Stroke Style
-- Opacity
+- Stroke Color (Changes the stroke (line or text) color)
+- Background Color (Changes the background color of the node; rectangle, circle, text)
+- Stroke Width (Changes the width of the stroke (or line))
+- Stroke Style (Changes the style of the border between default/dashed/dotted)
+- Opacity (Changes the opacity of the node)
+- Text size (Changes the size of the text)
 
 ### Actions
 
-- Layers (control ZIndex)
-- Select
-- Move
-- Copy
-- Delete
+- Layers (control ZIndex; automatic)
+- Select (select the node by clicking them)
+- Move (move the selected node)
+- Copy (copy the selected node)
+- Delete (delete the selected node)
 
 ---
 
@@ -85,6 +86,12 @@ npm run build
 
 ## Lapse
 
-In `Wraw #7`; at somewhere 36minutes, I forgot to stop it so 2-3 minutes may have logged extra (Sorry for that).
+In `Wraw #7`; at somewhere 36 minutes, I forgot to stop it so 2-3 minutes may have logged extra (Sorry for that).
+
+I believe twice, I started coding but forgot to start lapse, so 20-30 minutes in lapse may be missing (Sorry for that).
 
 - 
+
+## Kairos and Hackatime
+
+I don't why, but both of them shows different time. Because, I used to stick with Hackatime, I am using Hackatime as reference to count on the time. Feel free to deflate the time if needed.
