@@ -27,7 +27,7 @@ function Home() {
 		zoom: 1,
 	});
 
-	const [mode, setMode] = useState<Modes>("move")
+	const [mode, setMode] = useState<Modes>("move");
 
 	const panRef = useRef<{
 		active: boolean;
@@ -79,17 +79,26 @@ function Home() {
 	};
 
 	const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-		setCamera((current) => {
-			if (!panRef.current) {
-				return current;
-			}
+		switch (mode) {
+			case "move":
+				setCamera((current) => {
+					if (!panRef.current) {
+						return current;
+					}
 
-			return {
-				...current,
-				offsetX: panRef.current.cameraX + event.clientX - panRef.current.startX,
-				offsetY: panRef.current.cameraY + event.clientY - panRef.current.startY,
-			};
-		});
+					return {
+						...current,
+						offsetX:
+							panRef.current.cameraX + event.clientX - panRef.current.startX,
+						offsetY:
+							panRef.current.cameraY + event.clientY - panRef.current.startY,
+					};
+				});
+				break;
+
+			default:
+				break;
+		}
 	};
 
 	// Make the panRef deactive
@@ -126,7 +135,10 @@ function Home() {
 			onPointerMove={handlePointerMove}
 			onPointerDown={handlePointerDown}
 			onWheel={handleWheel}
-			className={cn("relative h-screen w-screen overflow-hidden", tools[mode].cursorStyle)}
+			className={cn(
+				"relative h-screen w-screen overflow-hidden",
+				tools[mode].containerCss,
+			)}
 		>
 			{nodes.map((object, index) => {
 				const { worldX, worldY, id, propeties, type } = object;
@@ -159,17 +171,23 @@ function Home() {
 				</button>
 
 				{Object.entries(tools).map(([name, tool], index) => {
-					const isActive = mode === name
+					const isActive = mode === name;
 
 					return (
 						<button
 							key={`tool-${name}`}
 							name={name}
 							type="button"
-							onClick={() => setMode(current => name)}
-							className={cn("cursor-pointer hover:bg-gray-50 p-2 rounded-2xl", isActive ? "bg-gray-100" : "")}
+							onClick={() => setMode((current) => name)}
+							className={cn(
+								"cursor-pointer hover:bg-gray-50 p-2 rounded-2xl",
+								isActive ? "bg-gray-100" : "",
+							)}
 						>
-							<tool.icon size={tool.size} className={isActive ? "text-blue-500" : ""}  />
+							<tool.icon
+								size={tool.size}
+								className={isActive ? "text-blue-500" : ""}
+							/>
 						</button>
 					);
 				})}
