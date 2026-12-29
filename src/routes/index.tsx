@@ -43,8 +43,18 @@ function Home() {
 
 	const targetRef = useRef<string | null>(null);
 
-	const [nodes, setNodes] = useState({
-		1: {
+	const [nodes, setNodes] = useState<
+		Record<
+			string,
+			{
+				type: string;
+				propeties: Record<string, string | object | number | boolean>;
+				worldX: number;
+				worldY: number;
+			}
+		>
+	>({
+		"1": {
 			type: "line",
 			propeties: {
 				css: {
@@ -105,8 +115,41 @@ function Home() {
 				});
 				break;
 
-			case "line":
+			case "line": {
+				const id = targetRef.current;
+
+				if (!id) {
+					return;
+				}
+
+				const node = nodes[id];
+
+				if (!node) {
+					setNodes((current) => {
+						if (!panRef.current) {
+							return current;
+						}
+						
+						return {
+							...current,
+							id: {
+								type: "line",
+								propeties: {
+									css: {
+										width: 60,
+										height: 60,
+									},
+								},
+								worldX: panRef.current.startX,
+								worldY: panRef.current.startY,
+							},
+						};
+					});
+
+					return;
+				}
 				break;
+			}
 
 			case "lock":
 				break;
