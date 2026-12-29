@@ -147,6 +147,8 @@ function Home() {
 								css: {
 									width: 100,
 									height: 40,
+								},
+								text: {
 									textSize: 18,
 									content: "",
 								},
@@ -685,8 +687,28 @@ function Home() {
 				const css = propeties.css as { width: number; height: number };
 
 				if (type === "text") {
+					const { content } = node.propeties.text;
 					return (
-						<div
+						<input
+							autoFocus={true}
+							value={content}
+							onChange={(event) => {
+								setNodes((current) => {
+									return {
+										...current,
+										[id]: {
+											...node,
+											propeties: {
+												...node.propeties,
+												text: {
+													...node.propeties.text,
+													content: event.target.value,
+												},
+											},
+										},
+									};
+								});
+							}}
 							key={`nodes-${index}`}
 							style={{
 								position: "absolute",
@@ -694,12 +716,11 @@ function Home() {
 								left: screenX,
 								width: css.width * camera.zoom,
 								height: css.height * camera.zoom,
-								border: "2px dotted blue",
-
+								border: content ? "" : "2px dotted blue",
 								zIndex: 1,
 								cursor: "pointer",
 							}}
-						></div>
+						/>
 					);
 				}
 
