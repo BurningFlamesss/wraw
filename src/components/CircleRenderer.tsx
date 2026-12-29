@@ -75,7 +75,7 @@ function CircleRenderer({
 				pointerEvents="all"
 				style={{ cursor: "pointer" }}
 				onPointerDown={(event) => {
-					event.stopPropagation();
+					// event.stopPropagation();
 					onSelect();
 				}}
 			/>

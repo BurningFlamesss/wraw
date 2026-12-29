@@ -134,6 +134,37 @@ function Home() {
 				});
 				break;
 
+			case "cursor": {
+				setNodes((current) => {
+					if (!userState.selectedNode) {
+						return current;
+					}
+
+					const node = current[userState.selectedNode];
+					const rect = viewportRef.current!.getBoundingClientRect();
+					const endX =
+						(event.clientX - rect.left - camera.offsetX) / camera.zoom;
+					const endY =
+						(event.clientY - rect.top - camera.offsetY) / camera.zoom;
+
+					return {
+						...current,
+						[userState.selectedNode]: {
+							...node,
+							propeties: {
+								...node.propeties,
+								line: {
+									startX: node.worldX,
+									startY: node.worldY,
+									endX,
+									endY,
+								},
+							},
+						},
+					};
+				});
+				return;
+			}
 			case "line": {
 				const target = targetRef.current;
 
@@ -479,46 +510,45 @@ function Home() {
 		});
 	}, [userState]);
 
-
 	// From AI
 	function clonePropertiesWithOffset(
-	type: string,
-	properties: Record<string, string | object | number | boolean>,
-	dx: number,
-	dy: number,
-) {
-	const clone = structuredClone(properties);
+		type: string,
+		properties: Record<string, string | object | number | boolean>,
+		dx: number,
+		dy: number,
+	) {
+		const clone = structuredClone(properties);
 
-	if (["line", "circle", "rectangle"].includes(type)) {
-		const shape = clone[type] as
-			| { startX: number; startY: number; endX: number; endY: number }
-			| undefined;
+		if (["line", "circle", "rectangle"].includes(type)) {
+			const shape = clone[type] as
+				| { startX: number; startY: number; endX: number; endY: number }
+				| undefined;
 
-		if (shape) {
-			shape.startX += dx;
-			shape.startY += dy;
-			shape.endX += dx;
-			shape.endY += dy;
+			if (shape) {
+				shape.startX += dx;
+				shape.startY += dy;
+				shape.endX += dx;
+				shape.endY += dy;
+			}
 		}
-	}
 
-	if (type === "pencil") {
-		const pencil = clone.pencil as
-			| { points: { x: number; y: number }[] }
-			| undefined;
+		if (type === "pencil") {
+			const pencil = clone.pencil as
+				| { points: { x: number; y: number }[] }
+				| undefined;
 
-		if (pencil) {
-			pencil.points = pencil.points.map((point) => ({
-				x: point.x + dx,
-				y: point.y + dy,
-			}));
+			if (pencil) {
+				pencil.points = pencil.points.map((point) => ({
+					x: point.x + dx,
+					y: point.y + dy,
+				}));
+			}
 		}
+
+		clone.css.zIndex = zIndexRef.current++;
+
+		return clone;
 	}
-
-	clone.css.zIndex = zIndexRef.current++
-
-	return clone;
-}
 
 	return (
 		<main
@@ -597,7 +627,7 @@ function Home() {
 					<canvas
 						key={`nodes-${index}`}
 						onPointerDown={(event) => {
-							event.stopPropagation();
+							// event.stopPropagation();
 							selectNode();
 						}}
 						style={{

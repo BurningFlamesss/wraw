@@ -59,7 +59,7 @@ function PencilRenderer({
 				pointerEvents="stroke"
 				style={{ cursor: "pointer" }}
 				onPointerDown={(event) => {
-					event.stopPropagation();
+					// event.stopPropagation();
 					onSelect();
 				}}
 			/>
