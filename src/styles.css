@@ -184,3 +184,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+.eraser-cursor {
+  cursor: url('/eraser.png') 8 24, auto;
+}

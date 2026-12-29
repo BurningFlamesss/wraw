@@ -15,43 +15,43 @@ export const tools = {
         fn: () => {}
     },
     cursor: {
-        cursorStyle: "cursor-grab active:cursor-grabbing",
+        cursorStyle: "cursor-default",
         icon: BsCursor,
         size: 24,
         fn: () => {}
     },
     rectangle: {
-        cursorStyle: "cursor-grab active:cursor-grabbing",
+        cursorStyle: "cursor-crosshair",
         icon: LuRectangleHorizontal,
         size: 24,
         fn: () => {}
     },
     circle: {
-        cursorStyle: "cursor-grab active:cursor-grabbing",
+        cursorStyle: "cursor-crosshair",
         icon: FaRegCircle,
         size: 22,
         fn: () => {}
     },
     line: {
-        cursorStyle: "cursor-grab active:cursor-grabbing",
+        cursorStyle: "cursor-crosshair",
         icon: TfiLayoutLineSolid,
         size: 24,
         fn: () => {}
     },
     pencil: {
-        cursorStyle: "cursor-grab active:cursor-grabbing",
+        cursorStyle: "cursor-crosshair",
         icon: GoPencil,
         size: 24,
         fn: () => {}
     },
     text: {
-        cursorStyle: "cursor-grab active:cursor-grabbing",
+        cursorStyle: "cursor-text",
         icon: IoTextOutline,
         size: 24,
         fn: () => {}
     },
     eraser: {
-        cursorStyle: "cursor-grab active:cursor-grabbing",
+        cursorStyle: "eraser-cursor",
         icon: VscEraser,
         size: 24,
         fn: () => {}
