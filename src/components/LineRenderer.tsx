@@ -21,6 +21,7 @@ function LineRenderer({
 		endY: number;
 	};
 	const css = node.propeties.css as {
+		zIndex: number;
 		strokeColor: string;
 		strokeWidth: number;
 		strokeDasharray: string;
@@ -41,7 +42,7 @@ function LineRenderer({
 				width: "100%",
 				height: "100%",
 				overflow: "visible",
-				zIndex: 1,
+				zIndex: css.zIndex,
 				pointerEvents: "none",
 			}}
 		>

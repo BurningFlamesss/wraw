@@ -21,6 +21,7 @@ function RectangleRenderer({
 		endY: number;
 	};
 	const css = node.propeties.css as {
+		zIndex: number;
 		strokeColor: string;
 		backgroundColor: string;
 		strokeWidth: number;
@@ -45,7 +46,7 @@ function RectangleRenderer({
 				width: "100%",
 				height: "100%",
 				overflow: "visible",
-				zIndex: 1,
+				zIndex: css.zIndex,
 				pointerEvents: "none",
 			}}
 		>

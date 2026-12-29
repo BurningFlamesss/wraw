@@ -16,6 +16,7 @@ function PencilRenderer({
 }) {
 	const pencil = node.propeties.pencil as { points: Point[] };
 	const css = node.propeties.css as {
+		zIndex: number;
 		strokeColor: string;
 		strokeWidth: number;
 		strokeDasharray: string;
@@ -33,7 +34,7 @@ function PencilRenderer({
 				width: "100%",
 				height: "100%",
 				overflow: "visible",
-				zIndex: 1,
+				zIndex: css.zIndex,
 				pointerEvents: "none",
 			}}
 		>

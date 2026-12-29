@@ -21,43 +21,6 @@ const MaxZoom = 30;
 const MinZoom = 0.03;
 const CopyOffset = 100;
 
-function clonePropertiesWithOffset(
-	type: string,
-	properties: Record<string, string | object | number | boolean>,
-	dx: number,
-	dy: number,
-) {
-	const clone = structuredClone(properties);
-
-	if (["line", "circle", "rectangle"].includes(type)) {
-		const shape = clone[type] as
-			| { startX: number; startY: number; endX: number; endY: number }
-			| undefined;
-
-		if (shape) {
-			shape.startX += dx;
-			shape.startY += dy;
-			shape.endX += dx;
-			shape.endY += dy;
-		}
-	}
-
-	if (type === "pencil") {
-		const pencil = clone.pencil as
-			| { points: { x: number; y: number }[] }
-			| undefined;
-
-		if (pencil) {
-			pencil.points = pencil.points.map((point) => ({
-				x: point.x + dx,
-				y: point.y + dy,
-			}));
-		}
-	}
-
-	return clone;
-}
-
 function Home() {
 	const viewportRef = useRef<HTMLDivElement>(null);
 
@@ -102,6 +65,8 @@ function Home() {
 		startX: number;
 		startY: number;
 	} | null>(null);
+
+	const zIndexRef = useRef<number>(1);
 
 	const [nodes, setNodes] = useState<
 		Record<
@@ -188,8 +153,7 @@ function Home() {
 							type: "line",
 							propeties: {
 								css: {
-									width: 50,
-									height: 50,
+									zIndex: zIndexRef.current++,
 									strokeColor: userState.panelSettings.strokeColor,
 									backgroundColor: userState.panelSettings.backgroundColor,
 									strokeWidth:
@@ -257,8 +221,7 @@ function Home() {
 							type: "circle",
 							propeties: {
 								css: {
-									width: 50,
-									height: 50,
+									zIndex: zIndexRef.current++,
 									strokeColor: userState.panelSettings.strokeColor,
 									backgroundColor: userState.panelSettings.backgroundColor,
 									strokeWidth:
@@ -326,8 +289,7 @@ function Home() {
 							type: "rectangle",
 							propeties: {
 								css: {
-									width: 50,
-									height: 50,
+									zIndex: zIndexRef.current++,
 									strokeColor: userState.panelSettings.strokeColor,
 									backgroundColor: userState.panelSettings.backgroundColor,
 									strokeWidth:
@@ -395,8 +357,7 @@ function Home() {
 							type: "pencil",
 							propeties: {
 								css: {
-									width: 50,
-									height: 50,
+									zIndex: zIndexRef.current++,
 									strokeColor: userState.panelSettings.strokeColor,
 									backgroundColor: userState.panelSettings.backgroundColor,
 									strokeWidth:
@@ -518,6 +479,47 @@ function Home() {
 		});
 	}, [userState]);
 
+
+	// From AI
+	function clonePropertiesWithOffset(
+	type: string,
+	properties: Record<string, string | object | number | boolean>,
+	dx: number,
+	dy: number,
+) {
+	const clone = structuredClone(properties);
+
+	if (["line", "circle", "rectangle"].includes(type)) {
+		const shape = clone[type] as
+			| { startX: number; startY: number; endX: number; endY: number }
+			| undefined;
+
+		if (shape) {
+			shape.startX += dx;
+			shape.startY += dy;
+			shape.endX += dx;
+			shape.endY += dy;
+		}
+	}
+
+	if (type === "pencil") {
+		const pencil = clone.pencil as
+			| { points: { x: number; y: number }[] }
+			| undefined;
+
+		if (pencil) {
+			pencil.points = pencil.points.map((point) => ({
+				x: point.x + dx,
+				y: point.y + dy,
+			}));
+		}
+	}
+
+	clone.css.zIndex = zIndexRef.current++
+
+	return clone;
+}
+
 	return (
 		<main
 			ref={viewportRef}
@@ -612,7 +614,7 @@ function Home() {
 				);
 			})}
 
-			<header className="h-108 w-14 absolute right-6 top-1/2 -translate-y-1/2 rounded-2xl border-2 flex flex-col justify-between items-center py-2 z-100 bg-white select-none">
+			<header className="h-108 w-14 absolute right-6 top-1/2 -translate-y-1/2 rounded-2xl border-2 flex flex-col justify-between items-center py-2 z-100000000000 bg-white select-none">
 				<button
 					type="button"
 					onClick={() => setMode((current) => "lock")}
@@ -662,11 +664,11 @@ function Home() {
 				</button>
 			</header>
 
-			<footer className="h-10 w-20 absolute bottom-4 right-4 rounded-2xl border-2 flex flex-row justify-center items-center px-2 z-100 bg-white select-none">
+			<footer className="h-10 w-20 absolute bottom-4 right-4 rounded-2xl border-2 flex flex-row justify-center items-center px-2 z-100000000000 bg-white select-none">
 				{Math.floor(camera.zoom * 100)}%
 			</footer>
 
-			<aside className="h-148 w-52 absolute left-4 top-1/2 -translate-y-1/2 rounded-2xl border-2 flex flex-col justify-start items-center py-2 px-2 gap-y-2 z-100 bg-white select-none">
+			<aside className="h-148 w-52 absolute left-4 top-1/2 -translate-y-1/2 rounded-2xl border-2 flex flex-col justify-start items-center py-2 px-2 gap-y-2 z-100000000000 bg-white select-none">
 				<section className="w-full flex flex-col">
 					<span>Stroke</span>
 
