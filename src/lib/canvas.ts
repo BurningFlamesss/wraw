@@ -1,3 +1,7 @@
-export const adjustScreen = (zoom, coordinate, offset) => {
-    return zoom * coordinate + offset
-}
+export const adjustScreen = (
+	zoom: number,
+	coordinate: number,
+	offset: number,
+) => {
+	return zoom * coordinate + offset;
+};

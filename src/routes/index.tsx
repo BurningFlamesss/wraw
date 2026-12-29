@@ -1,3 +1,4 @@
+import LineRenderer from "#/components/LineRenderer.tsx";
 import VectorRenderer from "#/components/VectorRenderer.tsx";
 import { tools, type Modes } from "#/constants/tools.ts";
 import { adjustScreen } from "#/lib/canvas.ts";
@@ -233,57 +234,10 @@ function Home() {
 				let screenY = camera.zoom * worldY + camera.offsetY;
 
 				switch (type) {
-					case "line": {
-						const line = node.propeties.line as unknown as {
-							startX: number;
-							startY: number;
-							endX: number;
-							endY: number;
-						};
-						const startScreenX = adjustScreen(
-							camera.zoom,
-							line.startX,
-							camera.offsetX,
-						);
-						const startScreenY = adjustScreen(
-							camera.zoom,
-							line.startY,
-							camera.offsetY,
-						);
-						const endScreenX = adjustScreen(
-							camera.zoom,
-							line.endX,
-							camera.offsetX,
-						);
-						const endScreenY = adjustScreen(
-							camera.zoom,
-							line.endY,
-							camera.offsetY,
-						);
-
+					case "line":
 						return (
-							<svg
-								key={`nodes-${index}`}
-								style={{
-									position: "absolute",
-									inset: 0,
-									width: "100%",
-									height: "100%",
-									zIndex: 1,
-									pointerEvents: "none",
-								}}
-							>
-								<line
-									x1={startScreenX}
-									y1={startScreenY}
-									x2={endScreenX}
-									y2={endScreenY}
-									stroke="black"
-									strokeWidth={2 * camera.zoom}
-								/>
-							</svg>
+							<LineRenderer key={`line-${index}`} node={node} camera={camera} />
 						);
-					}
 
 					default:
 						return (
