@@ -27,7 +27,7 @@ function Home() {
 		zoom: 1,
 	});
 
-	const [mode, setMode] = useState("Move")
+	const [mode, setMode] = useState("move")
 
 	const panRef = useRef<{
 		active: boolean;
@@ -126,7 +126,7 @@ function Home() {
 			onPointerMove={handlePointerMove}
 			onPointerDown={handlePointerDown}
 			onWheel={handleWheel}
-			className="relative h-screen w-screen overflow-hidden"
+			className={cn("relative h-screen w-screen overflow-hidden", `cursor-${tools.move.cursor.default}`)}
 		>
 			{nodes.map((object, index) => {
 				const { worldX, worldY, id, propeties, type } = object;
@@ -158,14 +158,15 @@ function Home() {
 					<IoLockOpenOutline size={24} />
 				</button>
 
-				{tools.map((tool, index) => {
-					const isActive = mode === tool.name
+				{Object.entries(tools).map(([name, tool], index) => {
+					const isActive = mode === name
+
 					return (
 						<button
-							key={`tool-${tool.name}`}
-							name={tool.name}
+							key={`tool-${name}`}
+							name={name}
 							type="button"
-							onClick={() => setMode(current => tool.name)}
+							onClick={() => setMode(current => name)}
 							className={cn("cursor-pointer hover:bg-gray-50 p-2 rounded-2xl", isActive ? "bg-gray-100" : "")}
 						>
 							<tool.icon size={tool.size} className={isActive ? "text-blue-500" : ""}  />
