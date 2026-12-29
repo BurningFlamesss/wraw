@@ -1,10 +1,7 @@
 import { adjustScreen } from "#/lib/canvas.ts";
 import React from "react";
 
-function LineRenderer({
-    node,
-    camera
-}) {
+function LineRenderer({ node, camera }: { node: unknown; camera: unknown }) {
 	const line = node.propeties.line as unknown as {
 		startX: number;
 		startY: number;
@@ -33,8 +30,8 @@ function LineRenderer({
 				y1={startScreenY}
 				x2={endScreenX}
 				y2={endScreenY}
-				stroke="black"
-				strokeWidth={2 * camera.zoom}
+				stroke={node.propeties.css.strokeColor}
+				strokeWidth={node.propeties.css.strokeWidth * camera.zoom}
 			/>
 		</svg>
 	);

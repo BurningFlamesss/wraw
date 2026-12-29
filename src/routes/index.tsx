@@ -3,7 +3,6 @@ import { colors } from "#/constants/colors.ts";
 import { tools, type Modes } from "#/constants/tools.ts";
 import { cn } from "#/lib/utils.ts";
 import { createFileRoute } from "@tanstack/react-router";
-import { current } from "immer";
 import { useRef, useState } from "react";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import { IoLockClosedOutline, IoLockOpenOutline } from "react-icons/io5";
@@ -33,8 +32,8 @@ function Home() {
 	}>({
 		selectedNode: null,
 		panelSettings: {
-			strokeColor: "black",
-			backgroundColor: "transparent",
+			strokeColor: colors.black,
+			backgroundColor: colors.black,
 		},
 	});
 
@@ -64,19 +63,7 @@ function Home() {
 				worldY: number;
 			}
 		>
-	>({
-		"1": {
-			type: "rectangle",
-			propeties: {
-				css: {
-					height: 30,
-					width: 40,
-				},
-			},
-			worldX: 4,
-			worldY: 8,
-		},
-	});
+	>({});
 
 	/* 
   Groupping system can be implemented from Properties {
@@ -153,6 +140,8 @@ function Home() {
 								css: {
 									width: 50,
 									height: 50,
+									strokeColor: userState.panelSettings.strokeColor,
+									strokeWidth: 2,
 								},
 								line: {
 									startX: target.startX,
@@ -254,7 +243,7 @@ function Home() {
 				let screenY = camera.zoom * worldY + camera.offsetY;
 
 				return (
-					<section
+					<button
 						type="button"
 						onClick={() =>
 							setUserState((current) => {
@@ -290,7 +279,7 @@ function Home() {
 								}}
 							/>
 						)}
-					</section>
+					</button>
 				);
 			})}
 
@@ -355,20 +344,30 @@ function Home() {
 					<div className="flex flex-row justify-between items-center">
 						{Object.entries(colors).map(([colorName, color]) => {
 							return (
-								<div
+								<button
+									type="button"
 									key={colorName}
 									className="h-6 w-6 rounded-sm"
 									style={{
 										backgroundColor: color,
 									}}
-								></div>
+									onClick={() =>
+										setUserState((current) => ({
+											...current,
+											panelSettings: {
+												...current.panelSettings,
+												strokeColor: color,
+											},
+										}))
+									}
+								></button>
 							);
 						})}
 						<div className="h-6 w-0.5 rounded-sm bg-gray-100"></div>
 						<div
 							className="h-8 w-8 rounded-sm"
 							style={{
-								backgroundColor: "#0000ff",
+								backgroundColor: userState.panelSettings.strokeColor,
 							}}
 						></div>
 					</div>
@@ -379,20 +378,30 @@ function Home() {
 					<div className="flex flex-row justify-between items-center">
 						{Object.entries(colors).map(([colorName, color]) => {
 							return (
-								<div
+								<button
+									type="button"
 									key={colorName}
 									className="h-6 w-6 rounded-sm"
 									style={{
 										backgroundColor: color,
 									}}
-								></div>
+									onClick={() =>
+										setUserState((current) => ({
+											...current,
+											panelSettings: {
+												...current.panelSettings,
+												backgroundColor: color,
+											},
+										}))
+									}
+								></button>
 							);
 						})}
 						<div className="h-6 w-0.5 rounded-sm bg-gray-100"></div>
 						<div
 							className="h-8 w-8 rounded-sm"
 							style={{
-								backgroundColor: "#0000ff",
+								backgroundColor: userState.panelSettings.backgroundColor,
 							}}
 						></div>
 					</div>
