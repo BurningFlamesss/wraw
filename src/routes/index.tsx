@@ -1,3 +1,5 @@
+import { tools } from "#/constants/tools.ts";
+import { cn } from "#/lib/utils.ts";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { BsCursor, BsThreeDotsVertical } from "react-icons/bs";
@@ -25,9 +27,10 @@ function Home() {
 		zoom: 1,
 	});
 
+	const [mode, setMode] = useState("Move")
+
 	const panRef = useRef<{
 		active: boolean;
-    mode: string;
 		cameraX: number;
 		cameraY: number;
 		startX: number;
@@ -36,20 +39,20 @@ function Home() {
 
 	const [nodes, setNodes] = useState([
 		{
-      id: 1,
+			id: 1,
 			type: "line",
-      propeties: {
-        css: {
-          height: 30,
-          width: 40
-        }
-      },
+			propeties: {
+				css: {
+					height: 30,
+					width: 40,
+				},
+			},
 			worldX: 4,
 			worldY: 8,
 		},
 	]);
 
-  /* 
+	/* 
   Groupping system can be implemented from Properties {
     layer: X,
     groupedWith: ids[]
@@ -68,7 +71,6 @@ function Home() {
 	const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
 		panRef.current = {
 			active: true,
-      mode: "move",
 			startX: event.clientX,
 			startY: event.clientY,
 			cameraX: camera.offsetX,
@@ -142,41 +144,39 @@ function Home() {
 							width: propeties.css.width * camera.zoom,
 							height: propeties.css.height * camera.zoom,
 							background: "black",
-              zIndex: 1,
+							zIndex: 1,
 						}}
 					/>
 				);
 			})}
 
 			<header className="h-14 w-108 absolute bottom-6 left-1/2 -translate-x-1/2 rounded-2xl border-2 flex flex-row justify-between items-center px-2 z-100 bg-white">
-				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
+				<button
+					type="button"
+					className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl"
+				>
 					<IoLockOpenOutline size={24} />
 				</button>
-				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
-					<PiHandPalm size={24} />
-				</button>
-				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
-					<BsCursor size={24} />
-				</button>
-				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
-					<LuRectangleHorizontal size={24} />
-				</button>
-				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
-					<FaRegCircle size={22} />
-				</button>
-				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
-					<TfiLayoutLineSolid size={24} />
-				</button>
-				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
-					<GoPencil size={24} />
-				</button>
-				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
-					<IoTextOutline size={24} />
-				</button>
-				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
-					<VscEraser size={24} />
-				</button>
-				<button type="button" className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl">
+
+				{tools.map((tool, index) => {
+					const isActive = mode === tool.name
+					return (
+						<button
+							key={`tool-${tool.name}`}
+							name={tool.name}
+							type="button"
+							onClick={() => setMode(current => tool.name)}
+							className={cn("cursor-pointer hover:bg-gray-50 p-2 rounded-2xl", isActive ? "bg-gray-100" : "")}
+						>
+							<tool.icon size={tool.size} className={isActive ? "text-blue-500" : ""}  />
+						</button>
+					);
+				})}
+
+				<button
+					type="button"
+					className="cursor-pointer hover:bg-gray-50 p-2 rounded-2xl"
+				>
 					<BsThreeDotsVertical size={24} />
 				</button>
 			</header>
