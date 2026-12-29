@@ -2,6 +2,7 @@ import CircleRenderer from "#/components/CircleRenderer.tsx";
 import LineRenderer from "#/components/LineRenderer.tsx";
 import PencilRenderer from "#/components/PencilRenderer.tsx";
 import RectangleRenderer from "#/components/RectangleRenderer.tsx";
+import TextRenderer from "#/components/TextRenderer.tsx";
 import { colors } from "#/constants/colors.ts";
 import { strokeDasharray, strokeWidth } from "#/constants/renders.ts";
 import { tools, type Modes } from "#/constants/tools.ts";
@@ -550,6 +551,14 @@ function Home() {
 
 			const node = current[userState.selectedNode];
 
+			if (!node) {
+				return current;
+			}
+
+			const text = node.propeties.text as
+				| { content: string; textSize: number }
+				| undefined;
+
 			return {
 				...current,
 				[userState.selectedNode]: {
@@ -557,13 +566,21 @@ function Home() {
 					propeties: {
 						...node.propeties,
 						css: {
-							...node.propeties.css,
+							...(node.propeties.css as object),
 							strokeColor: userState.panelSettings.strokeColor,
 							backgroundColor: userState.panelSettings.backgroundColor,
 							strokeWidth: userState.panelSettings.strokeWidth / camera.zoom,
 							strokeDasharray: userState.panelSettings.strokeDasharray,
 							opacity: userState.panelSettings.opacity,
 						},
+						...(text
+							? {
+									text: {
+										...text,
+										textSize: userState.panelSettings.textSize,
+									},
+								}
+							: {}),
 					},
 				},
 			};
@@ -693,44 +710,50 @@ function Home() {
 					);
 				}
 
-				const css = propeties.css as { width: number; height: number };
+				const css = propeties.css as {
+					width: number;
+					height: number;
+					zIndex: number;
+					strokeColor: string;
+					backgroundColor: string;
+					opacity: number;
+				};
 
 				if (type === "text") {
-					const { content } = node.propeties.text;
 					return (
-						<input
-							autoFocus={true}
-							value={content}
-							onChange={(event) => {
+						<TextRenderer
+							key={`nodes-${index}`}
+							node={node}
+							camera={camera}
+							isSelected={isSelected}
+							onSelect={selectNode}
+							onContentChange={(content) => {
 								setNodes((current) => {
+									const currentNode = current[id];
+
+									if (!currentNode) {
+										return current;
+									}
+
+									const currentText = currentNode.propeties.text as {
+										content: string;
+										textSize: number;
+									};
+
 									return {
 										...current,
 										[id]: {
-											...node,
+											...currentNode,
 											propeties: {
-												...node.propeties,
+												...currentNode.propeties,
 												text: {
-													...node.propeties.text,
-													content: event.target.value,
+													...currentText,
+													content,
 												},
 											},
 										},
 									};
 								});
-							}}
-							key={`nodes-${index}`}
-							style={{
-								position: "absolute",
-								top: screenY,
-								left: screenX,
-								width: css.width * camera.zoom,
-								height: css.height * camera.zoom,
-								border: content ? "" : "2px dotted blue",
-								zIndex: css.zIndex,
-								cursor: "pointer",
-								fontSize: node.propeties.text.textSize,
-								color: css.strokeColor,
-								backgroundColor: css.backgroundColor,
 							}}
 						/>
 					);
@@ -1097,17 +1120,23 @@ function Home() {
 						</button>
 						<button
 							onClick={() => {
-								setNodes((current) => {
-									if (!userState.selectedNode) {
-										return current;
-									}
+								const selectedId = userState.selectedNode;
 
+								if (!selectedId) {
+									return;
+								}
+
+								setNodes((current) => {
 									const nodeElements = Object.entries(current).filter(
-										([id, node]) => id !== userState.selectedNode,
+										([id]) => id !== selectedId,
 									);
 
 									return Object.fromEntries(nodeElements);
 								});
+								setUserState((current) => ({
+									...current,
+									selectedNode: null,
+								}));
 							}}
 							type="button"
 							className="h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100"
