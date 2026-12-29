@@ -9,54 +9,53 @@ import { VscEraser } from "react-icons/vsc";
 
 export const tools = {
     move: {
-        cursor: {
-            default: "grab",
-            click: "grabbing"
-        },
+        cursorStyle: "cursor-grab active:cursor-grabbing",
         icon: PiHandPalm,
         size: 24,
         fn: () => {}
     },
     cursor: {
-        name: "Cursor",
+        cursorStyle: "cursor-grab active:cursor-grabbing",
         icon: BsCursor,
         size: 24,
         fn: () => {}
     },
     rectangle: {
-        name: "Rectangle",
+        cursorStyle: "cursor-grab active:cursor-grabbing",
         icon: LuRectangleHorizontal,
         size: 24,
         fn: () => {}
     },
     circle: {
-        name: "Circle",
+        cursorStyle: "cursor-grab active:cursor-grabbing",
         icon: FaRegCircle,
         size: 22,
         fn: () => {}
     },
     line: {
-        name: "Line",
+        cursorStyle: "cursor-grab active:cursor-grabbing",
         icon: TfiLayoutLineSolid,
         size: 24,
         fn: () => {}
     },
     pencil: {
-        name: "Pencil",
+        cursorStyle: "cursor-grab active:cursor-grabbing",
         icon: GoPencil,
         size: 24,
         fn: () => {}
     },
     text: {
-        name: "Text",
+        cursorStyle: "cursor-grab active:cursor-grabbing",
         icon: IoTextOutline,
         size: 24,
         fn: () => {}
     },
     eraser: {
-        name: "Eraser",
+        cursorStyle: "cursor-grab active:cursor-grabbing",
         icon: VscEraser,
         size: 24,
         fn: () => {}
     }
 }
+
+export type Modes = keyof typeof tools

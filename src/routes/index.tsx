@@ -1,4 +1,4 @@
-import { tools } from "#/constants/tools.ts";
+import { tools, type Modes } from "#/constants/tools.ts";
 import { cn } from "#/lib/utils.ts";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
@@ -27,7 +27,7 @@ function Home() {
 		zoom: 1,
 	});
 
-	const [mode, setMode] = useState("move")
+	const [mode, setMode] = useState<Modes>("move")
 
 	const panRef = useRef<{
 		active: boolean;
@@ -126,7 +126,7 @@ function Home() {
 			onPointerMove={handlePointerMove}
 			onPointerDown={handlePointerDown}
 			onWheel={handleWheel}
-			className={cn("relative h-screen w-screen overflow-hidden", `cursor-${tools.move.cursor.default}`)}
+			className={cn("relative h-screen w-screen overflow-hidden", tools[mode].cursorStyle)}
 		>
 			{nodes.map((object, index) => {
 				const { worldX, worldY, id, propeties, type } = object;
