@@ -3,6 +3,7 @@ import { colors } from "#/constants/colors.ts";
 import { tools, type Modes } from "#/constants/tools.ts";
 import { cn } from "#/lib/utils.ts";
 import { createFileRoute } from "@tanstack/react-router";
+import { current } from "immer";
 import { useRef, useState } from "react";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import { IoLockClosedOutline, IoLockOpenOutline } from "react-icons/io5";
@@ -21,6 +22,20 @@ function Home() {
 		offsetX: 0,
 		offsetY: 0,
 		zoom: 1,
+	});
+
+	const [userState, setUserState] = useState<{
+		selectedNode: string | null;
+		panelSettings: {
+			strokeColor: string;
+			backgroundColor: string;
+		};
+	}>({
+		selectedNode: null,
+		panelSettings: {
+			strokeColor: "black",
+			backgroundColor: "transparent",
+		},
 	});
 
 	const [mode, setMode] = useState<Modes>("move");
@@ -238,16 +253,32 @@ function Home() {
 				let screenX = camera.zoom * worldX + camera.offsetX;
 				let screenY = camera.zoom * worldY + camera.offsetY;
 
-				switch (type) {
-					case "line":
-						return (
-							<LineRenderer key={`line-${index}`} node={node} camera={camera} />
-						);
-
-					default:
-						return (
+				return (
+					<section
+						type="button"
+						onClick={() =>
+							setUserState((current) => {
+								return {
+									...current,
+									selectedNode: id,
+								};
+							})
+						}
+						onKeyDown={() =>
+							setUserState((current) => {
+								return {
+									...current,
+									selectedNode: id,
+								};
+							})
+						}
+						className="cursor-move"
+						key={`nodes-${index}`}
+					>
+						{type === "line" ? (
+							<LineRenderer node={node} camera={camera} />
+						) : (
 							<canvas
-								key={`nodes-${index}`}
 								style={{
 									position: "absolute",
 									top: screenY,
@@ -258,8 +289,9 @@ function Home() {
 									zIndex: 1,
 								}}
 							/>
-						);
-				}
+						)}
+					</section>
+				);
 			})}
 
 			<header className="h-108 w-14 absolute right-6 top-1/2 -translate-y-1/2 rounded-2xl border-2 flex flex-col justify-between items-center py-2 z-100 bg-white">
