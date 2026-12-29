@@ -410,20 +410,84 @@ function Home() {
 				</section>
 
 				<section className="w-full flex flex-col">
+					<span>Stroke Width</span>
+
+					<div className="flex flex-row justify-start items-center gap-x-2">
+						<button
+							type="button"
+							className="h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100"
+						>
+							<span className="w-4 h-px bg-black" />
+						</button>
+						<button
+							type="button"
+							className="h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100"
+						>
+							<span className="w-4 h-0.5 bg-black" />
+						</button>
+						<button
+							type="button"
+							className="h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100"
+						>
+							<span className="w-4 h-1 bg-black" />
+						</button>
+					</div>
+				</section>
+
+				<section className="w-full flex flex-col">
+					<span>Stroke Style</span>
+
+					<div className="flex flex-row justify-start items-center gap-x-2">
+						<button
+							type="button"
+							className="h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100"
+						>
+							<span className="w-4 h-px bg-black" />
+						</button>
+						<button
+							type="button"
+							className="h-8 w-8 rounded-sm border flex items-center justify-center gap-x-1 cursor-pointer hover:bg-gray-100"
+						>
+							<span className="w-1.25 h-px bg-black" />
+							<span className="w-1.25 h-px bg-black" />
+							<span className="w-1.25 h-px bg-black" />
+						</button>
+						<button
+							type="button"
+							className="h-8 w-8 rounded-sm border flex items-center justify-center gap-x-0.5 cursor-pointer hover:bg-gray-100"
+						>
+							<span className="w-0.75 h-px bg-black" />
+							<span className="w-0.75 h-px bg-black" />
+							<span className="w-0.75 h-px bg-black" />
+							<span className="w-0.75 h-px bg-black" />
+							<span className="w-0.75 h-px bg-black" />
+						</button>
+					</div>
+				</section>
+
+				<section className="w-full flex flex-col">
+					<span>Opacity</span>
+
+					<div className="flex flex-row justify-start items-center gap-x-2">
+						
+					</div>
+				</section>
+
+				<section className="w-full flex flex-col">
 					<span>Actions</span>
 
 					<div className="flex flex-row justify-start items-center gap-x-2">
 						<button
-						type="button"
+							type="button"
 							className="h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100"
 						>
-							<GoCopy  />
+							<GoCopy />
 						</button>
 						<button
-						type="button"
+							type="button"
 							className="h-8 w-8 rounded-sm border flex items-center justify-center cursor-pointer hover:bg-gray-100"
 						>
-							<AiOutlineDelete  />
+							<AiOutlineDelete />
 						</button>
 					</div>
 				</section>
