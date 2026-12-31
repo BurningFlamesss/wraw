@@ -27,11 +27,11 @@ function Project() {
 
 	return (
 		<main className="w-screen h-screen overflow-y-auto px-6 py-4">
-			<input
-				value={project.title}
-				readOnly
-				className="text-4xl font-bold"
-			/>
+			<section className="w-full flex flex-col mb-8">
+				<img src={project.thumbnail} className="max-h-48 w-fit" alt="" />
+				<input value={project.title} className="text-4xl font-bold px-2 py-4 focus:border-0 focus:outline-0 focus:ring-0 border-b-2 border-dashed border-transparent focus:border-black" />
+				<input value={project.description} className="text-xl px-2 py-2 focus:border-0 focus:outline-0 focus:ring-0 border-b-2 border-dashed border-transparent focus:border-black" />
+			</section>
 			<section className="w-full flex flex-row items-center justify-start gap-x-2">
 				<div className="flex flex-row items-center gap-x-1">
 					<select name="" id="">
