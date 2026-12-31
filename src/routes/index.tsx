@@ -9,13 +9,20 @@ export const Route = createFileRoute("/")({
 
 function Home() {
 	const navigate = useNavigate();
-	const { projects } = useProjectStore.getState();
+	const { projects, createProject } = useProjectStore.getState();
 	const [isCreating, setIsCreating] = useState(false);
 
 	const handleNewProject = () => {
 		setIsCreating(true);
 
 		try {
+			createProject(crypto.randomUUID(), {
+				title: "Test Project 1",
+				description: "Test project 1",
+				thumbnail: "/public/thumbnail.png",
+				blocks: [],
+			});
+
 			navigate({
 				from: "/",
 				to: "/project/$projectId",

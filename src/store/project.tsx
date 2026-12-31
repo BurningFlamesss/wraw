@@ -17,10 +17,19 @@ interface Project {
 
 interface projectStore {
 	projects: Record<string, Project>;
+    createProject: (id: string, project: Project) => void;
 }
 
 export const useProjectStore = createStore<projectStore>()(
 	immer((set) => ({
 		projects: {},
+        createProject: (id, project) => set((state) => {
+            if (state.projects[id]) {
+                id = crypto.randomUUID()
+            }
+            state.projects[id] = project
+
+            return id
+        })
 	})),
 );
