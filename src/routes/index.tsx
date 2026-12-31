@@ -16,7 +16,7 @@ function Home() {
 		setIsCreating(true);
 
 		try {
-			createProject(crypto.randomUUID(), {
+			const projectId = createProject(crypto.randomUUID(), {
 				title: "Test Project 1",
 				description: "Test project 1",
 				thumbnail: "/public/thumbnail.png",
@@ -26,7 +26,7 @@ function Home() {
 			navigate({
 				from: "/",
 				to: "/project/$projectId",
-				params: { projectId: "" },
+				params: { projectId },
 			});
 		} catch (error) {
 			console.error("Error: ", error);
