@@ -2,6 +2,7 @@ import { Separator } from "#/components/ui/separator.tsx";
 import { useProjectStore } from "#/store/project.tsx";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { useStore } from "zustand";
 
 export const Route = createFileRoute("/")({
 	component: Home,
@@ -9,7 +10,8 @@ export const Route = createFileRoute("/")({
 
 function Home() {
 	const navigate = useNavigate();
-	const { projects, createProject } = useProjectStore.getState();
+	const projects = useStore(useProjectStore, (state) => state.projects);
+	const { createProject } = useProjectStore.getState();
 	const [isCreating, setIsCreating] = useState(false);
 
 	const handleNewProject = () => {

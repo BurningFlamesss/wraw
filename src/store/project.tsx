@@ -1,4 +1,5 @@
 import { createStore } from "zustand/vanilla";
+import { createJSONStorage, persist } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
 
 interface Block {
@@ -21,17 +22,25 @@ interface projectStore {
 }
 
 export const useProjectStore = createStore<projectStore>()(
-	immer((set) => ({
-		projects: {},
-		createProject: (id, project) => {
-			set((state) => {
-				if (state.projects[id]) {
-					id = crypto.randomUUID();
-				}
-				state.projects[id] = project;
-			});
+	persist(
+		immer((set) => ({
+			projects: {},
+			createProject: (id, project) => {
+				set((state) => {
+					if (state.projects[id]) {
+						id = crypto.randomUUID();
+					}
+					state.projects[id] = project;
+				});
 
-			return id;
+				return id;
+			},
+		})),
+		{
+			name: "wraw-projects",
+			storage: createJSONStorage(() => localStorage),
+			partialize: (state) => ({ projects: state.projects }),
+			skipHydration: true,
 		},
-	})),
+	),
 );
