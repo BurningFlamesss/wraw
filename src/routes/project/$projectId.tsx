@@ -1,6 +1,8 @@
-import { blocks } from "#/constants/blocks.ts";
+import { BlockIcon } from "#/components/BlockIcon.tsx";
+import { blocks } from "#/constants/blocks.tsx";
 import { useProjectStore } from "#/store/project.tsx";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
+import { useState } from "react";
 import { FaCaretDown, FaCaretUp } from "react-icons/fa6";
 import { useStore } from "zustand";
 
@@ -11,6 +13,9 @@ export const Route = createFileRoute("/project/$projectId")({
 function Project() {
 	const { projectId } = useParams({ from: "/project/$projectId" });
 	const projects = useStore(useProjectStore, (state) => state.projects);
+	const [selectedBlock, setSelectedBlock] =
+		useState<keyof typeof blocks>("normal_text");
+	const [isBlockMenuOpen, setIsBlockMenuOpen] = useState(false);
 
 	const project = projects[projectId];
 
@@ -34,13 +39,36 @@ function Project() {
 			</section>
 			<section className="w-full flex flex-row items-center justify-start gap-x-2">
 				<div className="flex flex-row items-center gap-x-1">
-					<select name="" id="">
-						{Object.entries(blocks).map(([blockName, block]) => (
-							<option key={`block-list-${blockName}`} value={blockName}>
-								<block.icon /> {blockName}
-							</option>
-						))}
-					</select>
+					<div className="relative">
+						<button
+							type="button"
+							onClick={() => setIsBlockMenuOpen((open) => !open)}
+							className="flex items-center gap-x-1 border px-2 py-1 cursor-pointer"
+						>
+							<BlockIcon icon={blocks[selectedBlock].icon} />
+						</button>
+						{isBlockMenuOpen && (
+							<ul className="absolute left-0 top-full z-10 min-w-full border bg-white">
+								{Object.entries(blocks).map(([blockName, block]) => {
+									return (
+										<li key={`block-list-${blockName}`}>
+											<button
+												title={blockName}
+												type="button"
+												onClick={() => {
+													setSelectedBlock(blockName as keyof typeof blocks);
+													setIsBlockMenuOpen(false);
+												}}
+												className="flex w-full items-center gap-x-1 px-2 py-1 cursor-pointer hover:bg-gray-100"
+											>
+												<BlockIcon icon={block.icon} />
+											</button>
+										</li>
+									);
+								})}
+							</ul>
+						)}
+					</div>
 					<button type="button" className="cursor-pointer">
 						<FaCaretUp />
 					</button>

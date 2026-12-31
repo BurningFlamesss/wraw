@@ -1,3 +1,4 @@
+import type { BlockIconValue } from "#/components/BlockIcon.tsx";
 import { BsCursorText } from "react-icons/bs";
 import { RiSketching } from "react-icons/ri";
 
@@ -9,7 +10,7 @@ export const blocks = {
         icon: RiSketching
     }, 
     h1: {
-        icon: BsCursorText
+        icon: <h1 className='text-2xl'>A</h1>
     },
     h2: {
         icon: BsCursorText
@@ -17,4 +18,4 @@ export const blocks = {
     h3: {
         icon: BsCursorText
     },
-}
+} satisfies Record<string, { icon: BlockIconValue }>;
