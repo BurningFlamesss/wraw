@@ -3,7 +3,7 @@ import { immer } from "zustand/middleware/immer";
 
 interface Block {
 	order: number;
-	type: "normal_text" | "sketch" | "h1" | "h2" | "h3" | "link";
+	type: "normal_text" | "sketch" | "h1" | "h2" | "h3";
 	content: string;
 	metadata: Record<string, string | number | boolean | object>;
 }
@@ -30,7 +30,7 @@ export const useProjectStore = createStore<projectStore>()(
 				}
 				state.projects[id] = project;
 			});
-            
+
 			return id;
 		},
 	})),
