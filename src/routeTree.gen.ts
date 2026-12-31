@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProjectProjectIdRouteImport } from './routes/project/$projectId'
+import { Route as SketchSketchIdRouteImport } from './routes/sketch/$sketchId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const ProjectProjectIdRoute = ProjectProjectIdRouteImport.update({
   path: '/project/$projectId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SketchSketchIdRoute = SketchSketchIdRouteImport.update({
+  id: '/sketch/$sketchId',
+  path: '/sketch/$sketchId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/project/$projectId': typeof ProjectProjectIdRoute
+  '/sketch/$sketchId': typeof SketchSketchIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/project/$projectId': typeof ProjectProjectIdRoute
+  '/sketch/$sketchId': typeof SketchSketchIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/project/$projectId': typeof ProjectProjectIdRoute
+  '/sketch/$sketchId': typeof SketchSketchIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/project/$projectId'
+  fullPaths: '/' | '/project/$projectId' | '/sketch/$sketchId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/project/$projectId'
-  id: '__root__' | '/' | '/project/$projectId'
+  to: '/' | '/project/$projectId' | '/sketch/$sketchId'
+  id: '__root__' | '/' | '/project/$projectId' | '/sketch/$sketchId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ProjectProjectIdRoute: typeof ProjectProjectIdRoute
+  SketchSketchIdRoute: typeof SketchSketchIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectProjectIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sketch/$sketchId': {
+      id: '/sketch/$sketchId'
+      path: '/sketch/$sketchId'
+      fullPath: '/sketch/$sketchId'
+      preLoaderRoute: typeof SketchSketchIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ProjectProjectIdRoute: ProjectProjectIdRoute,
+  SketchSketchIdRoute: SketchSketchIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
