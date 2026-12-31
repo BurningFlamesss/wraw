@@ -1,18 +1,20 @@
 import CircleRenderer from "#/components/CircleRenderer.tsx";
+import DiamondRenderer from "#/components/DiamondRenderer.tsx";
 import LineRenderer from "#/components/LineRenderer.tsx";
 import PencilRenderer from "#/components/PencilRenderer.tsx";
 import RectangleRenderer from "#/components/RectangleRenderer.tsx";
+import SelectionOverlay from "#/components/SelectionOverlay.tsx";
 import TextRenderer from "#/components/TextRenderer.tsx";
 import { colors } from "#/constants/colors.ts";
 import { strokeDasharray, strokeWidth } from "#/constants/renders.ts";
 import { tools, type Modes } from "#/constants/tools.ts";
 import type { Point } from "#/lib/canvas.ts";
 import { nodeIntersectsSegment } from "#/lib/intersection.ts";
+import { resizeNodeProperties, type ResizeHandle } from "#/lib/resize.ts";
 import { cn } from "#/lib/utils.ts";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { AiOutlineDelete } from "react-icons/ai";
-import { BsThreeDotsVertical } from "react-icons/bs";
 import { GoCopy } from "react-icons/go";
 import { IoLockClosedOutline, IoLockOpenOutline } from "react-icons/io5";
 
@@ -80,6 +82,14 @@ function Home() {
 		properties: Record<string, string | object | number | boolean>;
 		worldX: number;
 		worldY: number;
+	} | null>(null);
+
+	const resizeRef = useRef<{
+		id: string;
+		handle: ResizeHandle;
+		startClientX: number;
+		startClientY: number;
+		properties: Record<string, string | object | number | boolean>;
 	} | null>(null);
 
 	const zIndexRef = useRef<number>(1);
@@ -208,6 +218,37 @@ function Home() {
 	};
 
 	const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+		const resize = resizeRef.current;
+
+		if (resize) {
+			const dx = (event.clientX - resize.startClientX) / camera.zoom;
+			const dy = (event.clientY - resize.startClientY) / camera.zoom;
+
+			setNodes((current) => {
+				const node = current[resize.id];
+
+				if (!node) {
+					return current;
+				}
+
+				return {
+					...current,
+					[resize.id]: {
+						...node,
+						propeties: resizeNodeProperties(
+							node.type,
+							resize.properties,
+							resize.handle,
+							dx,
+							dy,
+						),
+					},
+				};
+			});
+
+			return;
+		}
+
 		const drag = dragRef.current;
 
 		if (drag) {
@@ -463,6 +504,74 @@ function Home() {
 				break;
 			}
 
+			case "diamond": {
+				const target = targetRef.current;
+
+				if (!target) {
+					return;
+				}
+
+				const rect = viewportRef.current!.getBoundingClientRect();
+				const endX = (event.clientX - rect.left - camera.offsetX) / camera.zoom;
+				const endY = (event.clientY - rect.top - camera.offsetY) / camera.zoom;
+				const node = nodes[target.id];
+
+				if (!node) {
+					setNodes((current) => ({
+						...current,
+						[target.id]: {
+							type: "diamond",
+							propeties: {
+								css: {
+									zIndex: zIndexRef.current++,
+									strokeColor: userState.panelSettings.strokeColor,
+									backgroundColor: userState.panelSettings.backgroundColor,
+									strokeWidth:
+										userState.panelSettings.strokeWidth / camera.zoom,
+									strokeDasharray: userState.panelSettings.strokeDasharray,
+									opacity: userState.panelSettings.opacity,
+								},
+								diamond: {
+									startX: target.startX,
+									startY: target.startY,
+									endX,
+									endY,
+								},
+							},
+							worldX: target.startX,
+							worldY: target.startY,
+						},
+					}));
+
+					return;
+				}
+
+				setNodes((current) => {
+					const currentLine = current[target.id];
+
+					if (!currentLine) {
+						return current;
+					}
+
+					return {
+						...current,
+						[target.id]: {
+							...currentLine,
+							propeties: {
+								...currentLine.propeties,
+								diamond: {
+									startX: target.startX,
+									startY: target.startY,
+									endX,
+									endY,
+								},
+							},
+						},
+					};
+				});
+				break;
+			}
+
 			case "pencil": {
 				const target = targetRef.current;
 
@@ -562,6 +671,7 @@ function Home() {
 		panRef.current = null;
 		targetRef.current = null;
 		dragRef.current = null;
+		resizeRef.current = null;
 		eraserRef.current = null;
 	};
 
@@ -644,7 +754,7 @@ function Home() {
 	) {
 		const clone = structuredClone(properties);
 
-		if (["line", "circle", "rectangle"].includes(type)) {
+		if (["line", "circle", "rectangle", "diamond"].includes(type)) {
 			const shape = clone[type] as
 				| { startX: number; startY: number; endX: number; endY: number }
 				| undefined;
@@ -673,6 +783,25 @@ function Home() {
 		return clone;
 	}
 
+	const selectedNode = userState.selectedNode
+		? nodes[userState.selectedNode]
+		: null;
+
+	const startResize = (
+		event: { clientX: number; clientY: number },
+		handle: ResizeHandle,
+	) => {
+		if (mode !== "cursor" || !selectedNode) return;
+
+		resizeRef.current = {
+			id: userState.selectedNode!,
+			handle,
+			startClientX: event.clientX,
+			startClientY: event.clientY,
+			properties: structuredClone(selectedNode.propeties),
+		};
+	};
+
 	return (
 		<main
 			ref={viewportRef}
@@ -690,31 +819,14 @@ function Home() {
 				const screenX = camera.zoom * worldX + camera.offsetX;
 				const screenY = camera.zoom * worldY + camera.offsetY;
 				const isSelected = userState.selectedNode === id;
+				const selectable = mode === "cursor";
 				const selectNode = (event: { clientX: number; clientY: number }) => {
-					if (mode === "eraser") {
-						const rect = viewportRef.current!.getBoundingClientRect();
-						const point = {
-							x: (event.clientX - rect.left - camera.offsetX) / camera.zoom,
-							y: (event.clientY - rect.top - camera.offsetY) / camera.zoom,
-						};
-
-						setUserState((current) => ({
-							...current,
-							selectedNode: null,
-						}));
-						eraserRef.current = point;
-						eraseAlongSegment(point, point);
-						return;
-					}
+					if (!selectable) return;
 
 					setUserState((current) => ({
 						...current,
 						selectedNode: id,
 					}));
-
-					if (mode === "lock") {
-						return;
-					}
 
 					dragRef.current = {
 						id,
@@ -733,6 +845,7 @@ function Home() {
 							node={node}
 							camera={camera}
 							isSelected={isSelected}
+							selectable={selectable}
 							onSelect={selectNode}
 						/>
 					);
@@ -745,6 +858,7 @@ function Home() {
 							node={node}
 							camera={camera}
 							isSelected={isSelected}
+							selectable={selectable}
 							onSelect={selectNode}
 						/>
 					);
@@ -757,6 +871,7 @@ function Home() {
 							node={node}
 							camera={camera}
 							isSelected={isSelected}
+							selectable={selectable}
 							onSelect={selectNode}
 						/>
 					);
@@ -769,6 +884,20 @@ function Home() {
 							node={node}
 							camera={camera}
 							isSelected={isSelected}
+							selectable={selectable}
+							onSelect={selectNode}
+						/>
+					);
+				}
+
+				if (type === "diamond") {
+					return (
+						<DiamondRenderer
+							key={`nodes-${index}`}
+							node={node}
+							camera={camera}
+							isSelected={isSelected}
+							selectable={selectable}
 							onSelect={selectNode}
 						/>
 					);
@@ -790,6 +919,7 @@ function Home() {
 							node={node}
 							camera={camera}
 							isSelected={isSelected}
+							selectable={selectable}
 							onSelect={selectNode}
 							onContentChange={(content) => {
 								setNodes((current) => {
@@ -876,6 +1006,14 @@ function Home() {
 					/>
 				);
 			})}
+
+			{mode === "cursor" && selectedNode && (
+				<SelectionOverlay
+					node={selectedNode}
+					camera={camera}
+					onResizeStart={startResize}
+				/>
+			)}
 
 			<header
 				onPointerUp={(e) => e.stopPropagation()}

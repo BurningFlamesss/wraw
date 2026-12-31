@@ -7,11 +7,13 @@ function LineRenderer({
 	node,
 	camera,
 	isSelected,
+	selectable,
 	onSelect,
 }: {
 	node: RendererNode;
 	camera: Camera;
 	isSelected: boolean;
+	selectable: boolean;
 	onSelect: (event: { clientX: number; clientY: number }) => void;
 }) {
 	const line = node.propeties.line as {
@@ -67,8 +69,12 @@ function LineRenderer({
 				stroke="rgba(0, 0, 0, 0.001)"
 				strokeWidth={Math.max(12, strokeWidth + 8)}
 				strokeLinecap="round"
-				style={{ cursor: "pointer", pointerEvents: "stroke" }}
+				style={{
+					cursor: selectable ? "pointer" : undefined,
+					pointerEvents: selectable ? "stroke" : "none",
+				}}
 				onPointerDown={(event) => {
+					if (!selectable) return;
 					event.stopPropagation();
 					onSelect(event);
 				}}

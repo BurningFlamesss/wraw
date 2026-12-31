@@ -186,10 +186,29 @@ export function nodeIntersectsSegment(
 			x: (circle.startX + circle.endX) / 2,
 			y: (circle.startY + circle.endY) / 2,
 		};
-		const radius =
-			Math.hypot(circle.endX - circle.startX, circle.endY - circle.startY) / 2;
+		const radiusX = Math.abs(circle.endX - circle.startX) / 2;
+		const radiusY = Math.abs(circle.endY - circle.startY) / 2;
 
-		return pointToSegmentDistance(center, from, to) <= radius + tolerance;
+		if (radiusX === 0 || radiusY === 0) {
+			return (
+				pointToSegmentDistance(center, from, to) <=
+				Math.max(radiusX, radiusY) + tolerance
+			);
+		}
+
+		const scaledFrom = {
+			x: (from.x - center.x) / radiusX,
+			y: (from.y - center.y) / radiusY,
+		};
+		const scaledTo = {
+			x: (to.x - center.x) / radiusX,
+			y: (to.y - center.y) / radiusY,
+		};
+
+		return (
+			pointToSegmentDistance({ x: 0, y: 0 }, scaledFrom, scaledTo) <=
+			1 + tolerance / Math.min(radiusX, radiusY)
+		);
 	}
 
 	if (node.type === "rectangle") {
@@ -205,6 +224,39 @@ export function nodeIntersectsSegment(
 			Math.max(rectangle.startY, rectangle.endY),
 			tolerance,
 		);
+	}
+
+	if (node.type === "diamond") {
+		const diamond = properties.diamond as SegmentShape | undefined;
+		if (!diamond) return false;
+
+		const centerX = (diamond.startX + diamond.endX) / 2;
+		const centerY = (diamond.startY + diamond.endY) / 2;
+		const halfWidth = Math.abs(diamond.endX - diamond.startX) / 2 + tolerance;
+		const halfHeight = Math.abs(diamond.endY - diamond.startY) / 2 + tolerance;
+
+		if (halfWidth === 0 && halfHeight === 0) return false;
+
+		const inside = (point: Point) =>
+			Math.abs(point.x - centerX) / Math.max(halfWidth, Epsilon) +
+				Math.abs(point.y - centerY) / Math.max(halfHeight, Epsilon) <=
+			1;
+
+		if (inside(from) || inside(to)) return true;
+
+		const corners = [
+			{ x: centerX, y: centerY - halfHeight },
+			{ x: centerX + halfWidth, y: centerY },
+			{ x: centerX, y: centerY + halfHeight },
+			{ x: centerX - halfWidth, y: centerY },
+		];
+
+		for (let i = 0; i < corners.length; i++) {
+			const next = corners[(i + 1) % corners.length];
+			if (segmentsIntersect(from, to, corners[i], next)) return true;
+		}
+
+		return false;
 	}
 
 	if (node.type === "text") {

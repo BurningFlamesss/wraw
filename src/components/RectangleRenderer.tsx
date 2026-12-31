@@ -7,11 +7,13 @@ function RectangleRenderer({
 	node,
 	camera,
 	isSelected,
+	selectable,
 	onSelect,
 }: {
 	node: RendererNode;
 	camera: Camera;
 	isSelected: boolean;
+	selectable: boolean;
 	onSelect: (event: { clientX: number; clientY: number }) => void;
 }) {
 	const rectangle = node.propeties.rectangle as {
@@ -73,9 +75,12 @@ function RectangleRenderer({
 				height={height * camera.zoom}
 				fill="transparent"
 				stroke="transparent"
-				pointerEvents="all"
-				style={{ cursor: "pointer" }}
+				style={{
+					cursor: selectable ? "pointer" : undefined,
+					pointerEvents: selectable ? "all" : "none",
+				}}
 				onPointerDown={(event) => {
+					if (!selectable) return;
 					event.stopPropagation();
 					onSelect(event);
 				}}

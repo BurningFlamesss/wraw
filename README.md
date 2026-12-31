@@ -1,4 +1,4 @@
-# Wraw (v1)
+# Wraw (v2)
 
 ![Status Version](https://img.shields.io/badge/Status-Live-blue.svg)
 ![Status Version](https://img.shields.io/badge/Type-Draw-087f8d)
