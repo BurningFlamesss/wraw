@@ -10,12 +10,12 @@ export const blocks = {
         icon: RiSketching
     }, 
     h1: {
-        icon: <h1 className='text-2xl'>A</h1>
+        icon: <h1>H1</h1>
     },
     h2: {
-        icon: BsCursorText
+        icon: <h1>H2</h1>
     },
     h3: {
-        icon: BsCursorText
+        icon: <h1>H3</h1>
     },
 } satisfies Record<string, { icon: BlockIconValue }>;

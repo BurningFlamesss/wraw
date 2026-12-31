@@ -43,7 +43,7 @@ function Project() {
 						<button
 							type="button"
 							onClick={() => setIsBlockMenuOpen((open) => !open)}
-							className="flex items-center gap-x-1 border px-2 py-1 cursor-pointer"
+							className=" min-h-10 min-w-10 flex items-center gap-x-1 border px-2 py-1 cursor-pointer"
 						>
 							<BlockIcon icon={blocks[selectedBlock].icon} />
 						</button>
