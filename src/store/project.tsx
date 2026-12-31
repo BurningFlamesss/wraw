@@ -19,6 +19,7 @@ interface Project {
 interface projectStore {
 	projects: Record<string, Project>;
 	createProject: (id: string, project: Project) => string;
+	updateProject: (id: string, updates: Partial<Project>) => string;
 }
 
 export const useProjectStore = createStore<projectStore>()(
@@ -31,6 +32,18 @@ export const useProjectStore = createStore<projectStore>()(
 						id = crypto.randomUUID();
 					}
 					state.projects[id] = project;
+				});
+
+				return id;
+			},
+			updateProject: (id, project) => {
+				set((state) => {
+					if (state.projects[id]) {
+						state.projects[id] = {
+							...state.projects[id],
+							...project
+						};
+					}
 				});
 
 				return id;
