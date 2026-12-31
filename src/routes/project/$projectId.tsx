@@ -4,6 +4,7 @@ import { useProjectStore } from "#/store/project.tsx";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { FaCaretDown, FaCaretUp } from "react-icons/fa6";
+import { GoPencil } from "react-icons/go";
 import { useStore } from "zustand";
 
 export const Route = createFileRoute("/project/$projectId")({
@@ -38,7 +39,12 @@ function Project() {
 	return (
 		<main className="w-screen h-screen overflow-y-auto px-6 py-4">
 			<section className="w-full flex flex-col mb-8">
-				<img src={project.thumbnail} className="max-h-48 w-fit" alt="" />
+				<div className="h-full w-fit relative">
+					<img src={project.thumbnail} className="max-h-48 w-fit peer/image" alt="" />
+					<button className="absolute top-4 right-4 h-8 w-8 rounded-2xl flex justify-center items-center cursor-pointer bg-gray-100 opacity-0 peer-hover/image:opacity-100 hover:opacity-100" type="button">
+						<GoPencil />
+					</button>
+				</div>
 				<input
 					onChange={(event) =>
 						updateProject(projectId, { title: event.target.value })
