@@ -1,12 +1,15 @@
+import type { BlockMetadata, blocks } from "#/constants/blocks.tsx";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
 import { createStore } from "zustand/vanilla";
 
+export type BlockType = keyof typeof blocks;
+
 interface Block {
 	order: number;
-	type: "normal_text" | "sketch" | "h1" | "h2" | "h3";
+	type: BlockType;
 	content: string;
-	metadata: Record<string, string | number | boolean | object>;
+	metadata: BlockMetadata;
 }
 
 interface Project {

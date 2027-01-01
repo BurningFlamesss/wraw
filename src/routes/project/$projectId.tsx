@@ -1,4 +1,5 @@
 import { BlockIcon } from "#/components/BlockIcon.tsx";
+import { BlockRenderer } from "#/components/BlockRenderer.tsx";
 import { ExportMenu } from "#/components/ExportMenu.tsx";
 import {
 	isImageThumbnail,
@@ -7,7 +8,6 @@ import {
 import { blocks } from "#/constants/blocks.tsx";
 import { defaultThumbnailSketch } from "#/constants/sketch.tsx";
 import { exportProjectAs, sanitizeFileName } from "#/lib/export.ts";
-import { cn } from "#/lib/utils.ts";
 import { useProjectStore } from "#/store/project.tsx";
 import { useSketchStore } from "#/store/sketch.tsx";
 import {
@@ -213,42 +213,27 @@ function Project() {
 							<div className="h-6 w-0.5 rounded-sm bg-gray-100"></div>
 						</div>
 						<div className="w-full">
-							{block.type === "sketch" ? (
-								<div className="h-full w-full flex flex-col items-start justify-start gap-y-2">
-									<div className="min-h-10 flex items-center justify-center">
-										<Link
-											target="_blank"
-											to="/sketch/$sketchId"
-											params={{ sketchId: block.content }}
-										>
-											Edit
-										</Link>
-									</div>
-									<div className="w-full min-h-180 border">
-										<iframe
-											className="w-full min-h-180"
-											src={`/preview/${block.content}`}
-											title="Sketch embedding"
-										/>
-									</div>
-								</div>
-							) : (
-								<input
-									className={cn(
-										"min-h-10 w-full px-2 py-2 focus:outline-0 focus:ring-0 border-b-2 border-dashed border-transparent focus:border-black",
-										blocks[block.type].css,
-									)}
-									type="text"
-									value={block.content}
-									onChange={(event) =>
-										updateBlock(projectId, block.order, {
-											content: event.target.value,
-										})
+							<BlockRenderer
+								type={block.type}
+								content={block.content}
+								metadata={block.metadata}
+								onContentChange={(content) =>
+									updateBlock(projectId, block.order, { content })
+								}
+								onMetadataChange={(patch) => {
+									const nextMetadata = { ...(block.metadata ?? {}) };
+									for (const [key, value] of Object.entries(patch)) {
+										if (value === undefined) {
+											delete nextMetadata[key];
+										} else {
+											nextMetadata[key] = value;
+										}
 									}
-									name=""
-									id=""
-								/>
-							)}
+									updateBlock(projectId, block.order, {
+										metadata: nextMetadata,
+									});
+								}}
+							/>
 						</div>
 						<div className="flex flex-row items-center gap-x-1">
 							<button
