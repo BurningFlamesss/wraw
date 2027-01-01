@@ -13,6 +13,7 @@ export interface ProjectExportData {
 	blocks: {
 		type: string;
 		content: string;
+		metadata?: Record<string, string | object | number | boolean>;
 	}[];
 }
 
@@ -272,18 +273,36 @@ function renderTextBlock(
 	fill: string,
 	maxWidth: number,
 	lineHeightFactor = 1.3,
+	options: {
+		fontFamily?: string;
+		fontStyle?: "normal" | "italic";
+		textDecoration?: "none" | "underline";
+	} = {},
 ) {
 	const lines = wrapText(text, maxWidth, fontSize, fontWeight);
 	const lineHeight = fontSize * lineHeightFactor;
+	const fontFamily = options.fontFamily ?? "sans-serif";
+	const fontStyleAttr =
+		options.fontStyle && options.fontStyle !== "normal"
+			? ` font-style="${options.fontStyle}"`
+			: "";
+	const textDecorationAttr =
+		options.textDecoration && options.textDecoration !== "none"
+			? ` text-decoration="${options.textDecoration}"`
+			: "";
 	const tspans = lines
 		.map(
 			(line, index) =>
 				`<tspan x="${x}" dy="${index === 0 ? 0 : lineHeight}">${escapeXml(line || " ")}</tspan>`,
 		)
 		.join("");
-	const svg = `<text x="${x}" y="${y + fontSize}" font-family="sans-serif" font-size="${fontSize}" font-weight="${fontWeight}" fill="${fill}">${tspans}</text>`;
+	const svg = `<text x="${x}" y="${y + fontSize}" font-family="${fontFamily}" font-size="${fontSize}" font-weight="${fontWeight}"${fontStyleAttr}${textDecorationAttr} fill="${fill}">${tspans}</text>`;
 
 	return { svg, height: lines.length * lineHeight };
+}
+
+function isSafeLinkHref(value: string) {
+	return /^(https?:\/\/|mailto:|\/|#)/i.test(value.trim());
 }
 
 async function imageSourceToDataUrl(src: string) {
@@ -396,6 +415,61 @@ export async function buildProjectSvg(
 			continue;
 		}
 
+		if (block.type === "blockquote") {
+			if (!block.content.trim()) {
+				continue;
+			}
+
+			const borderWidth = 4;
+			const paddingLeft = 16;
+			const text = renderTextBlock(
+				block.content,
+				margin + borderWidth + paddingLeft,
+				cursorY,
+				18,
+				400,
+				"#111827",
+				contentWidth - borderWidth - paddingLeft,
+				1.3,
+				{ fontStyle: "italic" },
+			);
+			parts.push(
+				`<rect x="${margin}" y="${cursorY}" width="${borderWidth}" height="${text.height}" fill="#111827" />${text.svg}`,
+			);
+			cursorY += text.height + 16;
+			continue;
+		}
+
+		if (block.type === "link") {
+			const label =
+				typeof block.metadata?.label === "string" ? block.metadata.label : "";
+			const displayText = label || block.content;
+
+			if (!displayText.trim()) {
+				continue;
+			}
+
+			const text = renderTextBlock(
+				displayText,
+				margin,
+				cursorY,
+				18,
+				400,
+				"#2563eb",
+				contentWidth,
+				1.3,
+				{ textDecoration: "underline" },
+			);
+			const href = block.content.trim();
+			parts.push(
+				isSafeLinkHref(href)
+					? `<a href="${escapeXml(href)}" target="_blank">${text.svg}</a>`
+					: text.svg,
+			);
+			cursorY += text.height + 16;
+			continue;
+		}
+
 		if (!block.content.trim()) {
 			continue;
 		}
@@ -416,6 +490,11 @@ export async function buildProjectSvg(
 			style.weight,
 			"#111827",
 			contentWidth,
+			1.3,
+			{
+				fontFamily: block.type === "code" ? "monospace" : "sans-serif",
+				textDecoration: block.type === "underline" ? "underline" : "none",
+			},
 		);
 		parts.push(text.svg);
 		cursorY += text.height + 16;
