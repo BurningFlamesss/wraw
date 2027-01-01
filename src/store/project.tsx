@@ -135,7 +135,7 @@ export const useProjectStore = createStore<projectStore>()(
 			storage: createJSONStorage(() => localStorage),
 			partialize: (state) => ({ projects: state.projects }),
 			skipHydration: true,
-			version: 1,
+			version: 2,
 			migrate: (persistedState) => {
 				const state = persistedState as {
 					projects?: Record<string, Project>;
@@ -145,6 +145,8 @@ export const useProjectStore = createStore<projectStore>()(
 				for (const project of Object.values(projects)) {
 					project.blocks = (project.blocks ?? []).map((block, index) => ({
 						...block,
+						type:
+							(block.type as string) === "link" ? "anchor" : block.type,
 						order: index + 1,
 					}));
 				}

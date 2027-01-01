@@ -1,8 +1,6 @@
+import { blocks, type BlockMetadata } from "#/constants/blocks.tsx";
 import type { Sketch } from "#/constants/sketch.tsx";
-import {
-	getNodesBounds,
-	type SketchNode,
-} from "#/lib/sketch.ts";
+import { getNodesBounds, type SketchNode } from "#/lib/sketch.ts";
 
 export type ExportFormat = "svg" | "png";
 
@@ -13,8 +11,51 @@ export interface ProjectExportData {
 	blocks: {
 		type: string;
 		content: string;
-		metadata?: Record<string, string | object | number | boolean>;
+		metadata?: BlockMetadata;
 	}[];
+}
+
+export interface BlockExportResult {
+	svg: string;
+	height: number;
+	gap?: number;
+}
+
+export interface BlockExportContext {
+	content: string;
+	metadata: BlockMetadata;
+	x: number;
+	y: number;
+	maxWidth: number;
+	sketches: Record<string, Sketch>;
+	helpers: {
+		escapeXml: (value: string) => string;
+		renderTextBlock: (
+			text: string,
+			x: number,
+			y: number,
+			fontSize: number,
+			fontWeight: number,
+			fill: string,
+			maxWidth: number,
+			lineHeightFactor?: number,
+			options?: {
+				fontFamily?: string;
+				fontStyle?: "normal" | "italic";
+				textDecoration?: "none" | "underline";
+			},
+		) => { svg: string; height: number };
+		imageSourceToDataUrl: (src: string) => Promise<string | null>;
+		getImageSize: (
+			src: string,
+		) => Promise<{ width: number; height: number } | null>;
+		renderSketchNodes: (nodes: Record<string, SketchNode>) => string;
+		getSketchViewport: (
+			nodes: Record<string, SketchNode>,
+			padding?: number,
+		) => { x: number; y: number; width: number; height: number };
+		isSafeLinkHref: (value: string) => boolean;
+	};
 }
 
 type CssProperties = {
@@ -326,6 +367,24 @@ async function imageSourceToDataUrl(src: string) {
 	}
 }
 
+function getImageSize(src: string) {
+	return new Promise<{ width: number; height: number } | null>((resolve) => {
+		const image = new Image();
+		image.onload = () => {
+			if (image.naturalWidth > 0 && image.naturalHeight > 0) {
+				resolve({
+					width: image.naturalWidth,
+					height: image.naturalHeight,
+				});
+			} else {
+				resolve(null);
+			}
+		};
+		image.onerror = () => resolve(null);
+		image.src = src;
+	});
+}
+
 export async function buildProjectSvg(
 	project: ProjectExportData,
 	sketches: Record<string, Sketch>,
@@ -393,80 +452,38 @@ export async function buildProjectSvg(
 		cursorY += description.height + 24;
 	}
 
+	const helpers: BlockExportContext["helpers"] = {
+		escapeXml,
+		renderTextBlock,
+		imageSourceToDataUrl,
+		getImageSize,
+		renderSketchNodes,
+		getSketchViewport: (nodes, padding = 16) =>
+			getSketchViewport(nodes, padding),
+		isSafeLinkHref,
+	};
+
 	for (const block of project.blocks) {
-		if (block.type === "sketch") {
-			const sketch = sketches[block.content];
+		const resolvedType = (
+			block.type === "link" ? "anchor" : block.type
+		) as keyof typeof blocks;
+		const blockDef = blocks[resolvedType];
 
-			if (!sketch || Object.keys(sketch.nodes).length === 0) continue;
+		if (blockDef && "exportSvg" in blockDef && blockDef.exportSvg) {
+			const result: BlockExportResult | null = await blockDef.exportSvg({
+				content: block.content,
+				metadata: block.metadata ?? {},
+				x: margin,
+				y: cursorY,
+				maxWidth: contentWidth,
+				sketches,
+				helpers,
+			});
 
-			const viewport = getSketchViewport(sketch.nodes, 16);
-			const scale = Math.min(
-				contentWidth / viewport.width,
-				600 / viewport.height,
-			);
-			const width = viewport.width * scale;
-			const height = viewport.height * scale;
-			const x = margin + (contentWidth - width) / 2;
-
-			parts.push(
-				`<svg x="${x}" y="${cursorY}" width="${width}" height="${height}" viewBox="${viewport.x} ${viewport.y} ${viewport.width} ${viewport.height}">${renderSketchNodes(sketch.nodes)}</svg>`,
-			);
-			cursorY += height + 32;
-			continue;
-		}
-
-		if (block.type === "blockquote") {
-			if (!block.content.trim()) {
-				continue;
+			if (result) {
+				parts.push(result.svg);
+				cursorY += result.height + (result.gap ?? 16);
 			}
-
-			const borderWidth = 4;
-			const paddingLeft = 16;
-			const text = renderTextBlock(
-				block.content,
-				margin + borderWidth + paddingLeft,
-				cursorY,
-				18,
-				400,
-				"#111827",
-				contentWidth - borderWidth - paddingLeft,
-				1.3,
-				{ fontStyle: "italic" },
-			);
-			parts.push(
-				`<rect x="${margin}" y="${cursorY}" width="${borderWidth}" height="${text.height}" fill="#111827" />${text.svg}`,
-			);
-			cursorY += text.height + 16;
-			continue;
-		}
-
-		if (block.type === "link") {
-			const label =
-				typeof block.metadata?.label === "string" ? block.metadata.label : "";
-			const displayText = label || block.content;
-
-			if (!displayText.trim()) {
-				continue;
-			}
-
-			const text = renderTextBlock(
-				displayText,
-				margin,
-				cursorY,
-				18,
-				400,
-				"#2563eb",
-				contentWidth,
-				1.3,
-				{ textDecoration: "underline" },
-			);
-			const href = block.content.trim();
-			parts.push(
-				isSafeLinkHref(href)
-					? `<a href="${escapeXml(href)}" target="_blank">${text.svg}</a>`
-					: text.svg,
-			);
-			cursorY += text.height + 16;
 			continue;
 		}
 
@@ -475,11 +492,11 @@ export async function buildProjectSvg(
 		}
 
 		const style =
-			block.type === "h1"
+			resolvedType === "h1"
 				? { size: 36, weight: 800 }
-				: block.type === "h2"
+				: resolvedType === "h2"
 					? { size: 30, weight: 700 }
-					: block.type === "h3"
+					: resolvedType === "h3"
 						? { size: 24, weight: 600 }
 						: { size: 18, weight: 400 };
 		const text = renderTextBlock(
@@ -492,8 +509,8 @@ export async function buildProjectSvg(
 			contentWidth,
 			1.3,
 			{
-				fontFamily: block.type === "code" ? "monospace" : "sans-serif",
-				textDecoration: block.type === "underline" ? "underline" : "none",
+				fontFamily: resolvedType === "code" ? "monospace" : "sans-serif",
+				textDecoration: resolvedType === "underline" ? "underline" : "none",
 			},
 		);
 		parts.push(text.svg);

@@ -22,7 +22,7 @@ export function BlockRenderer({
 	onContentChange: (content: string) => void;
 	onMetadataChange: (patch: Partial<BlockMetadata>) => void;
 }) {
-	const blockDef: BlockDefinition = blocks[type];
+	const blockDef: BlockDefinition = blocks[type] ?? blocks.normal_text;
 	const resolvedMetadata = metadata ?? {};
 
 	const input = (

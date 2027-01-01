@@ -188,7 +188,9 @@ function Project() {
 									}
 									className=" min-h-10 min-w-10 flex items-center gap-x-1 border px-2 py-1 cursor-pointer"
 								>
-									<BlockIcon icon={blocks[block.type].icon} />
+									<BlockIcon
+										icon={(blocks[block.type] ?? blocks.normal_text).icon}
+									/>
 								</button>
 								{isBlockMenuOpen && (
 									<ul className="absolute left-0 top-full z-10 min-w-full border bg-white">
