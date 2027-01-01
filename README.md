@@ -25,10 +25,10 @@ Why Draw when you can Wraw
 - Resizable
 - Back to content mode
 - Export as svg or png
-- Block based editting system (usable for learning)
+- Block based editting system (usable for learning); supports image, iframe, blockquote, anchor, headings, etc
 - Persistence (local)
 - Tools (Pen)
-- Collaboration Mode
+- Collaboration Mode (**Works perfectlt on your own machine, but maynot work with your friends, or 2nd device because it uses a free public server which tends to be very busy**)
 
 ### Tools
 
@@ -67,6 +67,7 @@ Why Draw when you can Wraw
 
 - Icons from `React icons`
 - Eraser png from `stock.adobe.com` (Actually removed background from another platform)
+- Pen png from `shadcn.io` (Actually removed background from another platform)
 
 ## Tech Stack
 
@@ -102,6 +103,7 @@ npm run build
 - https://chatgpt.com/share/6b33c2e2-d24c-83ee-b03b-e099266e0ead
 - https://chatgpt.com/share/6b33c298-0d7c-83ee-a50b-4883db4c5922 
 - Opencode (Any AI used code is either `// stated in comment in code` or `stated in commit starting with (AI) suffix`)
+- Antigravity CLI (Any AI used code is either `// stated in comment in code` or `stated in commit starting with (AI) suffix`)
 
 ## Lapse
 
@@ -122,6 +124,8 @@ I believe twice, I started coding but forgot to start lapse, so 20-30 minutes in
 
 - https://lapse.hackclub.com/timelapse/286zzIMFyaUY (AD)
 - https://lapse.hackclub.com/timelapse/Q5QGOKrkQDL5 (AD)
+- https://lapse.hackclub.com/timelapse/LrVOOxMWlHSs (Sambhav)
+- https://lapse.hackclub.com/timelapse/FsObgnMrPBUF (Sambhav)
 
 ## Kairos and Hackatime
 
@@ -130,4 +134,4 @@ I don't why, but both of them shows different time. Because, I used to stick wit
 ## Contributors
 
 - Burningflamesss (Ankit D) -> Almost everything (till commit 100)
-- Mr67creative (Sambhav A) -> (Pen tool)
+- Mr67creative (Sambhav A) -> (Pen tool, Collaboration, Extensive block system - images, iframe, anchor, blockquote)
