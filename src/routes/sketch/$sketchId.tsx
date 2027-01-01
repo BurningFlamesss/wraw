@@ -61,10 +61,8 @@ function Sketch() {
 		(state) => state.sketchs[sketchId],
 	);
 	const [loadedSketchId, setLoadedSketchId] = useState<string | null>(null);
-	const [collabEnabled, setCollabEnabled] = useState<boolean>(
-		Boolean(search.collab),
-	);
 	const [copiedLink, setCopiedLink] = useState(false);
+	const collabEnabled = Boolean(search.collab);
 	const roomId = search.room ?? sketchId;
 
 	const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -185,13 +183,8 @@ function Sketch() {
 		onRemoteMaxZIndex: handleRemoteMaxZIndex,
 	});
 
-	useEffect(() => {
-		setCollabEnabled(Boolean(search.collab));
-	}, [search.collab]);
-
 	const handleToggleCollab = () => {
 		if (collabEnabled) {
-			setCollabEnabled(false);
 			void navigate({
 				search: { collab: undefined, room: undefined },
 				replace: true,
@@ -199,7 +192,6 @@ function Sketch() {
 			return;
 		}
 
-		setCollabEnabled(true);
 		void navigate({
 			search: { collab: true, room: roomId },
 			replace: true,
@@ -1297,23 +1289,50 @@ function Sketch() {
 				className="absolute right-4 top-4 z-100000000000 flex items-center gap-x-2"
 			>
 				{collabEnabled ? (
-					<div className="flex items-center gap-x-1.5 rounded-xl border bg-white px-2.5 py-1.5 text-sm select-none">
-						<span
-							className={cn(
-								"h-2 w-2 rounded-full",
+					<div className="flex items-center gap-x-2 rounded-xl border bg-white px-2.5 py-1.5 text-sm select-none">
+						<div
+							className="flex items-center -space-x-1.5"
+							title={
 								collabStatus === "connected"
-									? "bg-green-500"
-									: "bg-amber-400 animate-pulse",
+									? `${peerCount} online`
+									: "Connecting..."
+							}
+						>
+							{[
+								{
+									key: "self",
+									name: `${collabIdentity.name} (you)`,
+									color: collabIdentity.color,
+									connecting: collabStatus !== "connected",
+								},
+								...peers.map((peer) => ({
+									key: `peer-${peer.clientId}`,
+									name: peer.name,
+									color: peer.color,
+									connecting: false,
+								})),
+							]
+								.slice(0, 4)
+								.map((participant, index, visible) => (
+									<span
+										key={participant.key}
+										className={cn(
+											"h-5 w-5 rounded-full ring-2 ring-white shrink-0",
+											participant.connecting && "animate-pulse opacity-70",
+										)}
+										style={{
+											backgroundColor: participant.color,
+											zIndex: visible.length - index,
+										}}
+										title={participant.name}
+									/>
+								))}
+							{peerCount > 4 && (
+								<span className="flex h-5 w-5 items-center justify-center rounded-full bg-gray-100 text-[10px] font-medium text-gray-700 ring-2 ring-white shrink-0">
+									+{peerCount - 4}
+								</span>
 							)}
-						/>
-						<span
-							className="h-2.5 w-2.5 rounded-full"
-							style={{ backgroundColor: collabIdentity.color }}
-							title={collabIdentity.name}
-						/>
-						<span className="text-xs text-gray-700">
-							{peerCount} online
-						</span>
+						</div>
 						<button
 							type="button"
 							onClick={handleCopyCollabLink}
@@ -1324,7 +1343,7 @@ function Sketch() {
 						<button
 							type="button"
 							onClick={handleToggleCollab}
-							className="rounded-lg px-2 py-0.5 text-xs text-red-600 cursor-pointer hover:bg-red-50"
+							className="rounded-lg px-2 py-0.5 text-xs text-red-600 cursor-pointer"
 						>
 							Leave
 						</button>

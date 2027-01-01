@@ -1,3 +1,12 @@
+import {
+	type Dispatch,
+	type SetStateAction,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
+import type * as Y from "yjs";
 import type { Point } from "#/lib/canvas.ts";
 import {
 	type CollabIdentity,
@@ -8,15 +17,6 @@ import {
 	type PeerState,
 } from "#/lib/collab.ts";
 import type { SketchNode } from "#/lib/sketch.ts";
-import {
-	type Dispatch,
-	type SetStateAction,
-	useCallback,
-	useEffect,
-	useRef,
-	useState,
-} from "react";
-import type * as Y from "yjs";
 
 const LOCAL_ORIGIN = "wraw-local";
 const CURSOR_THROTTLE_MS = 35;
@@ -29,6 +29,37 @@ type AwarenessState = {
 	mode?: string;
 	penPreview?: CollabPenPreview | null;
 };
+
+type AwarenessChangeEvent = {
+	added: number[];
+	updated: number[];
+	removed: number[];
+};
+
+function arePeersEqual(a: PeerState[], b: PeerState[]): boolean {
+	if (a.length !== b.length) return false;
+
+	for (let i = 0; i < a.length; i++) {
+		const left = a[i];
+		const right = b[i];
+		if (
+			left.clientId !== right.clientId ||
+			left.name !== right.name ||
+			left.color !== right.color ||
+			left.mode !== right.mode ||
+			left.cursor?.x !== right.cursor?.x ||
+			left.cursor?.y !== right.cursor?.y ||
+			left.penPreview?.start.x !== right.penPreview?.start.x ||
+			left.penPreview?.start.y !== right.penPreview?.start.y ||
+			left.penPreview?.end.x !== right.penPreview?.end.x ||
+			left.penPreview?.end.y !== right.penPreview?.end.y
+		) {
+			return false;
+		}
+	}
+
+	return true;
+}
 
 export function useSketchCollab({
 	enabled,
@@ -55,16 +86,25 @@ export function useSketchCollab({
 	const [readyVersion, setReadyVersion] = useState(0);
 
 	const nodesRef = useRef(nodes);
-	nodesRef.current = nodes;
-
 	const modeRef = useRef(mode);
-	modeRef.current = mode;
-
 	const penPreviewRef = useRef(penPreview);
-	penPreviewRef.current = penPreview;
-
 	const onRemoteMaxZIndexRef = useRef(onRemoteMaxZIndex);
-	onRemoteMaxZIndexRef.current = onRemoteMaxZIndex;
+
+	useEffect(() => {
+		nodesRef.current = nodes;
+	}, [nodes]);
+
+	useEffect(() => {
+		modeRef.current = mode;
+	}, [mode]);
+
+	useEffect(() => {
+		penPreviewRef.current = penPreview;
+	}, [penPreview]);
+
+	useEffect(() => {
+		onRemoteMaxZIndexRef.current = onRemoteMaxZIndex;
+	}, [onRemoteMaxZIndex]);
 
 	const docRef = useRef<Y.Doc | null>(null);
 	const nodesMapRef = useRef<Y.Map<SketchNode> | null>(null);
@@ -84,7 +124,7 @@ export function useSketchCollab({
 	useEffect(() => {
 		if (!enabled || !roomId) {
 			setStatus("idle");
-			setPeers([]);
+			setPeers((current) => (current.length === 0 ? current : []));
 			return;
 		}
 
@@ -141,7 +181,17 @@ export function useSketchCollab({
 				penPreview: penPreviewRef.current,
 			});
 
-			const syncPeers = () => {
+			const syncPeers = (event?: AwarenessChangeEvent) => {
+				if (event) {
+					const hasRemoteChange =
+						event.added.some((id) => id !== ydoc.clientID) ||
+						event.updated.some((id) => id !== ydoc.clientID) ||
+						event.removed.some((id) => id !== ydoc.clientID);
+					if (!hasRemoteChange) {
+						return;
+					}
+				}
+
 				const states = provider.awareness.getStates() as Map<
 					number,
 					AwarenessState
@@ -163,7 +213,9 @@ export function useSketchCollab({
 					});
 				}
 
-				setPeers(nextPeers);
+				setPeers((current) =>
+					arePeersEqual(current, nextPeers) ? current : nextPeers,
+				);
 			};
 
 			const handleRemoteNodes = (event: Y.YMapEvent<SketchNode>) => {
@@ -242,7 +294,7 @@ export function useSketchCollab({
 				cursorTimerRef.current = null;
 			}
 			cleanup?.();
-			setPeers([]);
+			setPeers((current) => (current.length === 0 ? current : []));
 			setStatus("idle");
 		};
 	}, [enabled, roomId, setNodes]);
