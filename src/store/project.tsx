@@ -1,6 +1,6 @@
-import { createStore } from "zustand/vanilla";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
+import { createStore } from "zustand/vanilla";
 
 interface Block {
 	order: number;
@@ -18,15 +18,19 @@ interface Project {
 
 interface projectStore {
 	projects: Record<string, Project>;
-	createProject: (id: string, project: Project) => string;
+	nextOrder: number;
+	createProject: (project: Project) => string;
 	updateProject: (id: string, updates: Partial<Project>) => string;
+	createBlock: (projectId: string, block: Partial<Block>) => string;
 }
 
 export const useProjectStore = createStore<projectStore>()(
 	persist(
 		immer((set) => ({
 			projects: {},
-			createProject: (id, project) => {
+			nextOrder: 1,
+			createProject: (project) => {
+				let id = crypto.randomUUID()
 				set((state) => {
 					if (state.projects[id]) {
 						id = crypto.randomUUID();
@@ -44,6 +48,28 @@ export const useProjectStore = createStore<projectStore>()(
 							...project
 						};
 					}
+				});
+
+				return id;
+			},
+			createBlock: (projectId, block) => {
+				let id = ""
+				
+				set((state) => {
+					const project = state.projects[projectId]
+
+					if (!project) {
+						return
+					}
+
+					id = crypto.randomUUID()
+
+					project.blocks.push({
+						order: block.order ?? state.nextOrder++,
+						content: block.content ?? "",
+						metadata: block.metadata ?? {},
+						type: block.type ?? "normal_text"
+					})
 				});
 
 				return id;

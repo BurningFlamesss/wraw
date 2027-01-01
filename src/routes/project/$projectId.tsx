@@ -16,6 +16,8 @@ export const Route = createFileRoute("/project/$projectId")({
 function Project() {
 	const { projectId } = useParams({ from: "/project/$projectId" });
 	const projects = useStore(useProjectStore, (state) => state.projects);
+		const createBlock = useStore(useProjectStore, (state) => state.createBlock);
+
 	const [selectedBlock, setSelectedBlock] =
 		useState<keyof typeof blocks>("normal_text");
 	const [isBlockMenuOpen, setIsBlockMenuOpen] = useState(false);
@@ -134,11 +136,23 @@ function Project() {
 			})}
 
 			<section className="border w-fit px-4 py-2 my-4 flex justify-center items-center gap-x-2 rounded-2xl">
-				<button onClick={() => {}} type="button" className="cursor-pointer">
+				<button onClick={() => {
+					createBlock(projectId, {
+						type: "normal_text",
+						content: "",
+						metadata: {}
+					})
+				}} type="button" className="cursor-pointer">
 					<FaPlus />
 				</button>
 				<div className="h-6 w-0.5 rounded-sm bg-gray-100"></div>
-				<button onClick={() => {}} type="button" className="cursor-pointer">
+				<button onClick={() => {
+					createBlock(projectId, {
+						type: "sketch",
+						content: "",
+						metadata: {}
+					})
+				}} type="button" className="cursor-pointer">
 					<RiSketching />
 				</button>
 			</section>

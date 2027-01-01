@@ -18,7 +18,7 @@ function Home() {
 		setIsCreating(true);
 
 		try {
-			const projectId = createProject(crypto.randomUUID(), {
+			const projectId = createProject({
 				title: "Test Project 1",
 				description: "Test project 1",
 				thumbnail: "/public/thumbnail.png",
