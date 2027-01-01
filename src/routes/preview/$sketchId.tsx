@@ -26,15 +26,15 @@ type Node = {
 const noop = () => {};
 
 function Preview() {
-	const { previewId } = useParams({ from: "/preview/$sketchId" });
+	const { sketchId } = useParams({ from: "/preview/$sketchId"});
 	const sketchs = useStore(useSketchStore, (state) => state.sketchs);
 
-	const preview = sketchs[previewId];
+	const preview = sketchs[sketchId];
 
 	const viewportRef = useRef<HTMLDivElement | null>(null);
 
 	const [camera, setCamera] = useState(
-		preview.camera ?? {
+		preview?.camera ?? {
 			offsetX: 0,
 			offsetY: 0,
 			zoom: 1,
@@ -42,7 +42,7 @@ function Preview() {
 	);
 
 	const [selectedNode, setSelectedNode] = useState<string | null>(null);
-	const [nodes, setNodes] = useState<Record<string, Node>>(preview.nodes ?? {});
+	const [nodes, setNodes] = useState<Record<string, Node>>(preview?.nodes ?? {});
 
 	const panRef = useRef<{
 		startX: number;
