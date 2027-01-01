@@ -227,7 +227,7 @@ function Project() {
 									<div className="w-full min-h-180 border">
 										<iframe
 											className="w-full min-h-180"
-											src={`https://wraw-omega.vercel.app/preview/${block.content}`}
+											src={`/preview/${block.content}`}
 											title="Sketch embedding"
 										/>
 									</div>
