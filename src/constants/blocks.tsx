@@ -5,6 +5,7 @@ import { HiUnderline } from "react-icons/hi2";
 import { RiSketching } from "react-icons/ri";
 import type { BlockIconValue } from "#/components/BlockIcon.tsx";
 import { SketchBlock } from "#/components/blocks/SketchBlock";
+import { cn } from "#/lib/utils";
 
 export type BlockMetadata = Record<string, string | object | number | boolean>;
 
@@ -57,9 +58,21 @@ export const blocks = {
 	blockquote: {
 		icon: <CgQuote />,
 		css: "italic",
-		render: (children) => <blockquote className="border-l-4 pl-4 flex flex-row justify-center items-center">
-			"{children}"
-			</blockquote>,
+		component: function Blockquote({ onContentChange, content, metadata, onMetadataChange  }: BlockComponentProps) {
+			if (metadata.focused) {
+				return <input
+				
+							className={cn(
+								"min-h-10 w-full px-2 py-2 focus:outline-0 focus:ring-0 border-b-2 border-dashed border-transparent focus:border-black",							)}
+							type="text"
+							value={content}
+							onChange={(event) => onContentChange(event.target.value)}
+						/>
+			}
+			return <blockquote className="h-10 border-l-4 pl-4 flex flex-row items-center italic">
+			"{content}"
+		</blockquote>
+		}
 	},
 	underline: {
 		icon: <HiUnderline />,
