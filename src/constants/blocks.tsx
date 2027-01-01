@@ -41,17 +41,17 @@ export const blocks = {
 	},
 	h1: {
 		icon: <h1>H1</h1>,
-		css: "text-8xl font-black",
+		css: "text-5xl font-black",
 		render: (children) => <>{children}</>,
 	},
 	h2: {
 		icon: <h1>H2</h1>,
-		css: "text-lg font-bold",
+		css: "text-4xl font-bold",
 		render: (children) => <>{children}</>,
 	},
 	h3: {
 		icon: <h1>H3</h1>,
-		css: "text-md font-semibold",
+		css: "text-3xl font-semibold",
 		render: (children) => <>{children}</>,
 	},
 	code: {
@@ -60,7 +60,7 @@ export const blocks = {
 		render: (children) => <>{children}</>,
 	},
 	blockquote: {
-		icon: <CgQuote />,
+		icon:< CgQuote/>,
 		css: "",
 		component: function Blockquote({
 			children,
@@ -78,7 +78,7 @@ export const blocks = {
 			);
 		},
 	},
-	link: {
+	anchor: {
 		icon: <HiUnderline />,
 		css: "",
 		component: function Anchor({
@@ -120,4 +120,47 @@ export const blocks = {
 		css: "underline",
 		render: (children) => <>{children}</>,
 	},
+	image: {
+		icon: HiUnderline,
+		css: "",
+		component: function Image({
+			children,
+			content,
+			metadata,
+			isFocused,
+			onMetadataChange,
+		}: BlockComponentProps) {
+			if (isFocused) {
+				return (
+					<>
+						{children}
+						<input
+							type="text"
+							placeholder="Width (optional)"
+							value={String(metadata.width ?? "")}
+							onChange={(e) => onMetadataChange({ width: e.target.value })}
+							className="text-xs text-gray-500 px-2 py-1 focus:outline-0 focus:ring-0 border-b border-dashed border-gray-300 focus:border-black"
+						/>
+						<input
+							type="text"
+							placeholder="Height (optional)"
+							value={String(metadata.height ?? "")}
+							onChange={(e) => onMetadataChange({ height: e.target.value })}
+							className="text-xs text-gray-500 px-2 py-1 focus:outline-0 focus:ring-0 border-b border-dashed border-gray-300 focus:border-black"
+						/>
+					</>
+				);
+			}
+
+			return (
+				<img
+					src={content || undefined}
+					alt={String(content || "Empty URL")}
+					width={Number(metadata.width ?? 0) || "auto"}
+										height={Number(metadata.height ?? 0) || "auto"}
+					className="flex items-center"
+				/>
+			);
+		}
+	}
 } satisfies Record<string, BlockDefinition>;
