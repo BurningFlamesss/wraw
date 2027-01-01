@@ -29,7 +29,7 @@ const MinZoom = 0.03;
 const CopyOffset = 100;
 
 function Sketch() {
-	const viewportRef = useRef<HTMLDivElement>(null);
+	const viewportRef = useRef<HTMLDivElement | null>(null);
 
 	const [camera, setCamera] = useState({
 		offsetX: 0,

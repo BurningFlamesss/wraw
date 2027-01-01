@@ -2,9 +2,10 @@ import { BlockIcon } from "#/components/BlockIcon.tsx";
 import { blocks } from "#/constants/blocks.tsx";
 import { cn } from "#/lib/utils.ts";
 import { useProjectStore } from "#/store/project.tsx";
+import { useSketchStore } from "#/store/sketch.tsx";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
-import { FaCaretDown, FaCaretUp, FaPlus } from "react-icons/fa6";
+import { FaCaretDown, FaCaretUp, FaPlus, FaXmark } from "react-icons/fa6";
 import { GoPencil } from "react-icons/go";
 import { RiSketching } from "react-icons/ri";
 import { useStore } from "zustand";
@@ -19,6 +20,8 @@ function Project() {
 	const createBlock = useStore(useProjectStore, (state) => state.createBlock);
 	const updateBlock = useStore(useProjectStore, (state) => state.updateBlock);
 	const moveBlock = useStore(useProjectStore, (state) => state.moveBlock);
+
+	const createSketch = useStore(useSketchStore, (state) => state.createSketch);
 
 	const [openBlockOrder, setOpenBlockOrder] = useState<number | null>(null);
 
@@ -96,27 +99,25 @@ function Project() {
 								</button>
 								{isBlockMenuOpen && (
 									<ul className="absolute left-0 top-full z-10 min-w-full border bg-white">
-										{Object.entries(blocks).map(
-											([blockName, blockOption]) => {
-												return (
-													<li key={`block-list-${blockName}`}>
-														<button
-															title={blockName}
-															type="button"
-															onClick={() => {
-																updateBlock(projectId, block.order, {
-																	type: blockName as keyof typeof blocks,
-																});
-																setOpenBlockOrder(null);
-															}}
-															className="flex w-full items-center gap-x-1 px-2 py-1 cursor-pointer hover:bg-gray-100"
-														>
-															<BlockIcon icon={blockOption.icon} />
-														</button>
-													</li>
-												);
-											},
-										)}
+										{Object.entries(blocks).map(([blockName, blockOption]) => {
+											return (
+												<li key={`block-list-${blockName}`}>
+													<button
+														title={blockName}
+														type="button"
+														onClick={() => {
+															updateBlock(projectId, block.order, {
+																type: blockName as keyof typeof blocks,
+															});
+															setOpenBlockOrder(null);
+														}}
+														className="flex w-full items-center gap-x-1 px-2 py-1 cursor-pointer hover:bg-gray-100"
+													>
+														<BlockIcon icon={blockOption.icon} />
+													</button>
+												</li>
+											);
+										})}
 									</ul>
 								)}
 							</div>
@@ -151,9 +152,22 @@ function Project() {
 									blocks[block.type].css,
 								)}
 								type="text"
+								value={block.content}
 								name=""
 								id=""
 							/>
+						</div>
+						<div className="flex flex-row items-center gap-x-1">
+							<button
+								type="button"
+								onClick={() => {
+									moveBlock(projectId, block.order, 1);
+									setOpenBlockOrder(null);
+								}}
+								className="cursor-pointer text-red-500"
+							>
+								<FaXmark />
+							</button>
 						</div>
 					</section>
 				);
@@ -176,9 +190,12 @@ function Project() {
 				<div className="h-6 w-0.5 rounded-sm bg-gray-100"></div>
 				<button
 					onClick={() => {
+						const sketchId = createSketch({
+							name: `test-sketch-${crypto.randomUUID()}`,
+						});
 						createBlock(projectId, {
 							type: "sketch",
-							content: "",
+							content: sketchId,
 							metadata: {},
 						});
 					}}
