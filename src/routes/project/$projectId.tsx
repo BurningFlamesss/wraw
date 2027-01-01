@@ -4,8 +4,9 @@ import { cn } from "#/lib/utils.ts";
 import { useProjectStore } from "#/store/project.tsx";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
-import { FaCaretDown, FaCaretUp } from "react-icons/fa6";
+import { FaCaretDown, FaCaretUp, FaPlus } from "react-icons/fa6";
 import { GoPencil } from "react-icons/go";
+import { RiSketching } from "react-icons/ri";
 import { useStore } from "zustand";
 
 export const Route = createFileRoute("/project/$projectId")({
@@ -70,54 +71,76 @@ function Project() {
 				/>
 			</section>
 
-			<section className="w-full flex flex-row items-center justify-start gap-x-2 my-2">
-				<div className="flex flex-row items-center gap-x-1">
-					<div className="relative">
-						<button
-							type="button"
-							onClick={() => setIsBlockMenuOpen((open) => !open)}
-							className=" min-h-10 min-w-10 flex items-center gap-x-1 border px-2 py-1 cursor-pointer"
-						>
-							<BlockIcon icon={blocks[selectedBlock].icon} />
-						</button>
-						{isBlockMenuOpen && (
-							<ul className="absolute left-0 top-full z-10 min-w-full border bg-white">
-								{Object.entries(blocks).map(([blockName, block]) => {
-									return (
-										<li key={`block-list-${blockName}`}>
-											<button
-												title={blockName}
-												type="button"
-												onClick={() => {
-													setSelectedBlock(blockName as keyof typeof blocks);
-													setIsBlockMenuOpen(false);
-												}}
-												className="flex w-full items-center gap-x-1 px-2 py-1 cursor-pointer hover:bg-gray-100"
-											>
-												<BlockIcon icon={block.icon} />
-											</button>
-										</li>
-									);
-								})}
-							</ul>
-						)}
-					</div>
-					<button type="button" className="cursor-pointer">
-						<FaCaretUp />
-					</button>
-					<button type="button" className="cursor-pointer">
-						<FaCaretDown />
-					</button>
-					<div className="h-6 w-0.5 rounded-sm bg-gray-100"></div>
-				</div>
-				<div className="w-full">
-					<input
-						className={cn("h-10 w-full px-2 py-2 focus:outline-0 focus:ring-0 border-b-2 border-dashed border-transparent focus:border-black", blocks[selectedBlock].css)}
-						type="text"
-						name=""
-						id=""
-					/>
-				</div>
+			{project.blocks.map((block) => {
+				return (
+					<section
+						key={`block-list-${block.order}`}
+						className="w-full flex flex-row items-center justify-start gap-x-2 my-4"
+					>
+						<div className="flex flex-row items-center gap-x-1">
+							<div className="relative">
+								<button
+									type="button"
+									onClick={() => setIsBlockMenuOpen((open) => !open)}
+									className=" min-h-10 min-w-10 flex items-center gap-x-1 border px-2 py-1 cursor-pointer"
+								>
+									<BlockIcon icon={blocks[selectedBlock].icon} />
+								</button>
+								{isBlockMenuOpen && (
+									<ul className="absolute left-0 top-full z-10 min-w-full border bg-white">
+										{Object.entries(blocks).map(([blockName, block]) => {
+											return (
+												<li key={`block-list-${blockName}`}>
+													<button
+														title={blockName}
+														type="button"
+														onClick={() => {
+															setSelectedBlock(
+																blockName as keyof typeof blocks,
+															);
+															setIsBlockMenuOpen(false);
+														}}
+														className="flex w-full items-center gap-x-1 px-2 py-1 cursor-pointer hover:bg-gray-100"
+													>
+														<BlockIcon icon={block.icon} />
+													</button>
+												</li>
+											);
+										})}
+									</ul>
+								)}
+							</div>
+							<button type="button" className="cursor-pointer">
+								<FaCaretUp />
+							</button>
+							<button type="button" className="cursor-pointer">
+								<FaCaretDown />
+							</button>
+							<div className="h-6 w-0.5 rounded-sm bg-gray-100"></div>
+						</div>
+						<div className="w-full">
+							<input
+								className={cn(
+									"h-10 w-full px-2 py-2 focus:outline-0 focus:ring-0 border-b-2 border-dashed border-transparent focus:border-black",
+									blocks[selectedBlock].css,
+								)}
+								type="text"
+								name=""
+								id=""
+							/>
+						</div>
+					</section>
+				);
+			})}
+
+			<section className="border w-fit px-4 py-2 my-4 flex justify-center items-center gap-x-2 rounded-2xl">
+				<button onClick={() => {}} type="button" className="cursor-pointer">
+					<FaPlus />
+				</button>
+				<div className="h-6 w-0.5 rounded-sm bg-gray-100"></div>
+				<button onClick={() => {}} type="button" className="cursor-pointer">
+					<RiSketching />
+				</button>
 			</section>
 		</main>
 	);
