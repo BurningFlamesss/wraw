@@ -21,7 +21,6 @@ export const Route = createFileRoute("/project/$projectId")({
 
 function Project() {
 	const { projectId } = useParams({ from: "/project/$projectId" });
-	const navigate = useNavigate();
 	const projects = useStore(useProjectStore, (state) => state.projects);
 	const createBlock = useStore(useProjectStore, (state) => state.createBlock);
 	const updateBlock = useStore(useProjectStore, (state) => state.updateBlock);

@@ -4,8 +4,10 @@ import LineRenderer from "#/components/LineRenderer.tsx";
 import PencilRenderer from "#/components/PencilRenderer.tsx";
 import RectangleRenderer from "#/components/RectangleRenderer.tsx";
 import TextRenderer from "#/components/TextRenderer.tsx";
-import { createFileRoute } from "@tanstack/react-router";
+import { useSketchStore } from "#/store/sketch.tsx";
+import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useRef, useState } from "react";
+import { useStore } from "zustand";
 
 export const Route = createFileRoute("/preview/$sketchId")({
 	component: Preview,
@@ -24,16 +26,23 @@ type Node = {
 const noop = () => {};
 
 function Preview() {
+	const { previewId } = useParams({ from: "/preview/$sketchId" });
+	const sketch = useStore(useSketchStore, (state) => state.sketch);
+
+	const preview = sketch[previewId];
+
 	const viewportRef = useRef<HTMLDivElement | null>(null);
 
-	const [camera, setCamera] = useState({
-		offsetX: 0,
-		offsetY: 0,
-		zoom: 1,
-	});
+	const [camera, setCamera] = useState(
+		preview.camera ?? {
+			offsetX: 0,
+			offsetY: 0,
+			zoom: 1,
+		},
+	);
 
 	const [selectedNode, setSelectedNode] = useState<string | null>(null);
-	const [nodes, setNodes] = useState<Record<string, Node>>({});
+	const [nodes, setNodes] = useState<Record<string, Node>>(preview.nodes ?? {});
 
 	const panRef = useRef<{
 		startX: number;

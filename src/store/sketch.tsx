@@ -4,26 +4,39 @@ import { defaultSketch, type Sketch } from "#/constants/sketch.tsx";
 
 interface sketchStore {
 	sketch: Record<string, Sketch>;
-	createSketch: (sketch: Partial<Sketch>) => string
+	createSketch: (sketch: Partial<Sketch>) => string;
+	updateSketch: (sketchId: string, sketch: Partial<Sketch>) => string;
 }
 
 export const useSketchStore = createStore<sketchStore>()(
 	immer((set) => ({
 		sketch: {},
 		createSketch: (sketch) => {
-			let id = crypto.randomUUID()
-			set(state => {
+			let id = crypto.randomUUID();
+			set((state) => {
 				if (state.sketch[id]) {
-					id = crypto.randomUUID()
+					id = crypto.randomUUID();
 				}
 
 				state.sketch[id] = {
 					...defaultSketch,
-					...sketch
-				}
-			})
+					...sketch,
+				};
+			});
 
-			return id
-		}
+			return id;
+		},
+		updateSketch: (sketchId, sketch) => {
+			set((state) => {
+				if (state.sketch[sketchId]) {
+					state.sketch[sketchId] = {
+						...state.sketch[sketchId],
+						...sketch,
+					};
+				}
+			});
+
+			return sketchId;
+		},
 	})),
 );
