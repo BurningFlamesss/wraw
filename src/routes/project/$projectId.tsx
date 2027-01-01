@@ -8,6 +8,7 @@ import {
 import { blocks } from "#/constants/blocks.tsx";
 import { defaultThumbnailSketch } from "#/constants/sketch.tsx";
 import { exportProjectAs, sanitizeFileName } from "#/lib/export.ts";
+import { cn } from "#/lib/utils.ts";
 import { useProjectStore } from "#/store/project.tsx";
 import { useSketchStore } from "#/store/sketch.tsx";
 import {
@@ -16,7 +17,7 @@ import {
 	useNavigate,
 	useParams,
 } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BiLogoVk } from "react-icons/bi";
 import { FaCaretDown, FaCaretUp, FaPlus, FaXmark } from "react-icons/fa6";
 import { GoPencil } from "react-icons/go";
@@ -38,6 +39,29 @@ function Project() {
 	const createSketch = useStore(useSketchStore, (state) => state.createSketch);
 
 	const [openBlockOrder, setOpenBlockOrder] = useState<number | null>(null);
+	const [focusedBlockOrder, setFocusedBlockOrder] = useState<number | null>(
+		null,
+	);
+
+	useEffect(() => {
+		if (focusedBlockOrder === null) {
+			return;
+		}
+
+		const handlePointerDown = (event: PointerEvent) => {
+			const target = event.target;
+			if (!(target instanceof Element)) {
+				return;
+			}
+
+			if (!target.closest(`[data-block-order="${focusedBlockOrder}"]`)) {
+				setFocusedBlockOrder(null);
+			}
+		};
+
+		document.addEventListener("pointerdown", handlePointerDown);
+		return () => document.removeEventListener("pointerdown", handlePointerDown);
+	}, [focusedBlockOrder]);
 
 	const updateProject = useStore(
 		useProjectStore,
@@ -145,10 +169,12 @@ function Project() {
 
 			{project.blocks.map((block, blockIndex) => {
 				const isBlockMenuOpen = openBlockOrder === block.order;
+				const isBlockFocused = focusedBlockOrder === block.order;
 
 				return (
 					<section
 						key={`block-list-${block.order}`}
+						data-block-order={block.order}
 						className="w-full flex flex-row items-start justify-start gap-x-2 my-4"
 					>
 						<div className="flex flex-row items-center gap-x-1">
@@ -217,6 +243,8 @@ function Project() {
 								type={block.type}
 								content={block.content}
 								metadata={block.metadata}
+								isFocused={isBlockFocused}
+								onInputFocus={() => setFocusedBlockOrder(block.order)}
 								onContentChange={(content) =>
 									updateBlock(projectId, block.order, { content })
 								}
@@ -238,11 +266,36 @@ function Project() {
 						<div className="flex flex-row items-center gap-x-1">
 							<button
 								type="button"
+								title={isBlockFocused ? "Done editing" : "Edit block"}
+								onClick={() => {
+									setFocusedBlockOrder((current) => {
+										if (current === block.order) {
+											if (document.activeElement instanceof HTMLElement) {
+												document.activeElement.blur();
+											}
+											return null;
+										}
+										return block.order;
+									});
+								}}
+								className={cn(
+									"cursor-pointer p-1",
+									isBlockFocused && "text-blue-600",
+								)}
+							>
+								<GoPencil />
+							</button>
+							<button
+								type="button"
+								title="Delete block"
 								onClick={() => {
 									deleteBlock(projectId, block.order);
 									setOpenBlockOrder(null);
+									setFocusedBlockOrder((current) =>
+										current === block.order ? null : current,
+									);
 								}}
-								className="cursor-pointer text-red-500"
+								className="cursor-pointer p-1 text-red-500"
 							>
 								<FaXmark />
 							</button>

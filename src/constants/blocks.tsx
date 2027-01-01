@@ -1,11 +1,10 @@
-import { useState, type ComponentType, type ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { BsCursorText } from "react-icons/bs";
 import { CgQuote } from "react-icons/cg";
 import { HiUnderline } from "react-icons/hi2";
 import { RiSketching } from "react-icons/ri";
 import type { BlockIconValue } from "#/components/BlockIcon.tsx";
 import { SketchBlock } from "#/components/blocks/SketchBlock";
-import { cn } from "#/lib/utils";
 
 export type BlockMetadata = Record<string, string | object | number | boolean>;
 
@@ -13,6 +12,7 @@ export interface BlockComponentProps {
 	children: ReactNode;
 	content: string;
 	metadata: BlockMetadata;
+	isFocused: boolean;
 	onContentChange: (content: string) => void;
 	onMetadataChange: (patch: Partial<BlockMetadata>) => void;
 }
@@ -20,7 +20,11 @@ export interface BlockComponentProps {
 export interface BlockDefinition {
 	icon: BlockIconValue;
 	css: string;
-	render?: (children: ReactNode, metadata?: BlockMetadata) => ReactNode;
+	render?: (
+		children: ReactNode,
+		metadata?: BlockMetadata,
+		isFocused?: boolean,
+	) => ReactNode;
 	component?: ComponentType<BlockComponentProps>;
 }
 
@@ -58,73 +62,58 @@ export const blocks = {
 	blockquote: {
 		icon: <CgQuote />,
 		css: "",
-		component: function Blockquote({ children, metadata, onMetadataChange, content }: BlockComponentProps) {
-			const [isFocused, setIsFocused] = useState(false);
+		component: function Blockquote({
+			children,
+			content,
+			isFocused,
+		}: BlockComponentProps) {
+			if (isFocused) {
+				return <>{children}</>;
+			}
 
 			return (
-				<div
-					onFocus={() => setIsFocused(true)}
-					onBlur={(e) => {
-						if (!e.currentTarget.contains(e.relatedTarget)) {
-							setIsFocused(false);
-						}
-					}}
-				>
-					{isFocused ? (
-						<>
-							{children}
-						</>
-					) : (
-						<blockquote
-							tabIndex={0}
-							className="italic border-l-4 pl-4 h-10 flex items-center"
-						>
-							{String(content || "Empty quote")}
-						</blockquote>
-					)}
-				</div>)
-		}
+				<blockquote className="italic border-l-4 pl-4 h-10 flex items-center">
+					{String(content || "Empty quote")}
+				</blockquote>
+			);
+		},
 	},
 	link: {
 		icon: <HiUnderline />,
 		css: "",
-		component: function Anchor({ children, content, metadata, onContentChange, onMetadataChange }: BlockComponentProps) {
-			const [isFocused, setIsFocused] = useState(false);
+		component: function Anchor({
+			children,
+			content,
+			metadata,
+			isFocused,
+			onMetadataChange,
+		}: BlockComponentProps) {
+			if (isFocused) {
+				return (
+					<>
+						{children}
+						<input
+							type="text"
+							placeholder="Label (optional)"
+							value={String(metadata.label ?? "")}
+							onChange={(e) => onMetadataChange({ label: e.target.value })}
+							className="text-xs text-gray-500 px-2 py-1 focus:outline-0 focus:ring-0 border-b border-dashed border-gray-300 focus:border-black"
+						/>
+					</>
+				);
+			}
 
 			return (
-				<div
-					onFocus={() => setIsFocused(true)}
-					onBlur={(e) => {
-						if (!e.currentTarget.contains(e.relatedTarget)) {
-							setIsFocused(false);
-						}
-					}}
+				<a
+					href={content || undefined}
+					target="_blank"
+					rel="noreferrer"
+					className="text-blue-600 underline h-10 flex items-center w-fit"
 				>
-					{isFocused ? (
-						<>
-							{children}
-							<input
-								type="text"
-								placeholder="Label (optional)"
-								value={String(metadata.label ?? "")}
-								onChange={(e) => onMetadataChange({ label: e.target.value })}
-								className="text-xs text-gray-500 px-2 py-1"
-							/>
-						</>
-					) : (
-						<a
-							href={content || undefined}
-							target="_blank"
-							rel="noreferrer"
-							tabIndex={0}
-							className="text-blue-600 underline h-10 flex items-center"
-						>
-							{String(metadata.label || content || "Empty link")}
-						</a>
-					)}
-				</div>
-				)
-		}
+					{String(metadata.label || content || "Empty link")}
+				</a>
+			);
+		},
 	},
 	underline: {
 		icon: <HiUnderline />,

@@ -9,12 +9,16 @@ export function BlockRenderer({
 	type,
 	content,
 	metadata,
+	isFocused,
+	onInputFocus,
 	onContentChange,
 	onMetadataChange,
 }: {
 	type: keyof typeof blocks;
 	content: string;
 	metadata?: BlockMetadata;
+	isFocused: boolean;
+	onInputFocus?: () => void;
 	onContentChange: (content: string) => void;
 	onMetadataChange: (patch: Partial<BlockMetadata>) => void;
 }) {
@@ -23,6 +27,8 @@ export function BlockRenderer({
 
 	const input = (
 		<input
+			autoFocus={isFocused}
+			onFocus={onInputFocus}
 			className={cn(
 				"min-h-10 w-full px-2 py-2 focus:outline-0 focus:ring-0 border-b-2 border-dashed border-transparent focus:border-black",
 				blockDef.css,
@@ -39,6 +45,7 @@ export function BlockRenderer({
 			<BlockComponent
 				content={content}
 				metadata={resolvedMetadata}
+				isFocused={isFocused}
 				onContentChange={onContentChange}
 				onMetadataChange={onMetadataChange}
 			>
@@ -48,7 +55,7 @@ export function BlockRenderer({
 	}
 
 	if (blockDef.render) {
-		return <>{blockDef.render(input, resolvedMetadata)}</>;
+		return <>{blockDef.render(input, resolvedMetadata, isFocused)}</>;
 	}
 
 	return input;
