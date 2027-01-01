@@ -43,17 +43,27 @@ function Preview() {
 
 	const [selectedNode, setSelectedNode] = useState<string | null>(null);
 	const [nodes, setNodes] = useState<Record<string, Node>>(preview?.nodes ?? {});
-	const [loadedSketchId, setLoadedSketchId] = useState<string | null>(null);
 
 	useEffect(() => {
-		if (!preview || loadedSketchId === sketchId) {
+		if (!preview) {
 			return;
 		}
 
 		setCamera(structuredClone(preview.camera));
 		setNodes(structuredClone(preview.nodes));
-		setLoadedSketchId(sketchId);
-	}, [preview, sketchId, loadedSketchId]);
+	}, [preview]);
+
+	useEffect(() => {
+		const handleStorage = (event: StorageEvent) => {
+			if (event.key === "wraw-sketch" || event.key === null) {
+				void useSketchStore.persist.rehydrate();
+			}
+		};
+
+		window.addEventListener("storage", handleStorage);
+
+		return () => window.removeEventListener("storage", handleStorage);
+	}, []);
 
 	const panRef = useRef<{
 		startX: number;

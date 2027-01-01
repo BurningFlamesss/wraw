@@ -50,6 +50,29 @@ function Project() {
 		);
 	}
 
+	const handleBlockTypeSelect = (
+		block: (typeof project.blocks)[number],
+		blockName: keyof typeof blocks,
+	) => {
+		if (blockName === "sketch") {
+			const sketchId =
+				block.type === "sketch" && block.content
+					? block.content
+					: createSketch({});
+
+			updateBlock(projectId, block.order, {
+				type: "sketch",
+				content: sketchId,
+			});
+		} else {
+			updateBlock(projectId, block.order, {
+				type: blockName,
+			});
+		}
+
+		setOpenBlockOrder(null);
+	};
+
 	return (
 		<main className="w-screen h-screen overflow-y-auto px-6 py-4">
 			<section className="w-full flex flex-col mb-4">
@@ -112,12 +135,12 @@ function Project() {
 													<button
 														title={blockName}
 														type="button"
-														onClick={() => {
-															updateBlock(projectId, block.order, {
-																type: blockName as keyof typeof blocks,
-															});
-															setOpenBlockOrder(null);
-														}}
+														onClick={() =>
+															handleBlockTypeSelect(
+																block,
+																blockName as keyof typeof blocks,
+															)
+														}
 														className="flex w-full items-center gap-x-1 px-2 py-1 cursor-pointer hover:bg-gray-100"
 													>
 														<BlockIcon icon={blockOption.icon} />
