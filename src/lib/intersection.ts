@@ -157,9 +157,9 @@ export function nodeIntersectsSegment(
 		);
 	}
 
-	if (node.type === "pencil") {
-		const pencil = properties.pencil as { points: Point[] } | undefined;
-		const points = pencil?.points;
+	if (node.type === "pencil" || node.type === "pen") {
+		const stroke = properties[node.type] as { points: Point[] } | undefined;
+		const points = stroke?.points;
 
 		if (!points?.length) return false;
 

@@ -1,12 +1,15 @@
+import type { BlockMetadata, blocks } from "#/constants/blocks.tsx";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
 import { createStore } from "zustand/vanilla";
 
+export type BlockType = keyof typeof blocks;
+
 interface Block {
 	order: number;
-	type: "normal_text" | "sketch" | "h1" | "h2" | "h3";
+	type: BlockType;
 	content: string;
-	metadata: Record<string, string | number | boolean | object>;
+	metadata: BlockMetadata;
 }
 
 interface Project {
@@ -132,7 +135,7 @@ export const useProjectStore = createStore<projectStore>()(
 			storage: createJSONStorage(() => localStorage),
 			partialize: (state) => ({ projects: state.projects }),
 			skipHydration: true,
-			version: 1,
+			version: 2,
 			migrate: (persistedState) => {
 				const state = persistedState as {
 					projects?: Record<string, Project>;
@@ -142,6 +145,8 @@ export const useProjectStore = createStore<projectStore>()(
 				for (const project of Object.values(projects)) {
 					project.blocks = (project.blocks ?? []).map((block, index) => ({
 						...block,
+						type:
+							(block.type as string) === "link" ? "anchor" : block.type,
 						order: index + 1,
 					}));
 				}

@@ -1,4 +1,5 @@
 import { BlockIcon } from "#/components/BlockIcon.tsx";
+import { BlockRenderer } from "#/components/renders/BlockRenderer";
 import { ExportMenu } from "#/components/ExportMenu.tsx";
 import {
 	isImageThumbnail,
@@ -16,7 +17,7 @@ import {
 	useNavigate,
 	useParams,
 } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BiLogoVk } from "react-icons/bi";
 import { FaCaretDown, FaCaretUp, FaPlus, FaXmark } from "react-icons/fa6";
 import { GoPencil } from "react-icons/go";
@@ -38,6 +39,29 @@ function Project() {
 	const createSketch = useStore(useSketchStore, (state) => state.createSketch);
 
 	const [openBlockOrder, setOpenBlockOrder] = useState<number | null>(null);
+	const [focusedBlockOrder, setFocusedBlockOrder] = useState<number | null>(
+		null,
+	);
+
+	useEffect(() => {
+		if (focusedBlockOrder === null) {
+			return;
+		}
+
+		const handlePointerDown = (event: PointerEvent) => {
+			const target = event.target;
+			if (!(target instanceof Element)) {
+				return;
+			}
+
+			if (!target.closest(`[data-block-order="${focusedBlockOrder}"]`)) {
+				setFocusedBlockOrder(null);
+			}
+		};
+
+		document.addEventListener("pointerdown", handlePointerDown);
+		return () => document.removeEventListener("pointerdown", handlePointerDown);
+	}, [focusedBlockOrder]);
 
 	const updateProject = useStore(
 		useProjectStore,
@@ -145,10 +169,12 @@ function Project() {
 
 			{project.blocks.map((block, blockIndex) => {
 				const isBlockMenuOpen = openBlockOrder === block.order;
+				const isBlockFocused = focusedBlockOrder === block.order;
 
 				return (
 					<section
 						key={`block-list-${block.order}`}
+						data-block-order={block.order}
 						className="w-full flex flex-row items-start justify-start gap-x-2 my-4"
 					>
 						<div className="flex flex-row items-center gap-x-1">
@@ -162,7 +188,9 @@ function Project() {
 									}
 									className=" min-h-10 min-w-10 flex items-center gap-x-1 border px-2 py-1 cursor-pointer"
 								>
-									<BlockIcon icon={blocks[block.type].icon} />
+									<BlockIcon
+										icon={(blocks[block.type] ?? blocks.normal_text).icon}
+									/>
 								</button>
 								{isBlockMenuOpen && (
 									<ul className="absolute left-0 top-full z-10 min-w-full border bg-white">
@@ -213,51 +241,63 @@ function Project() {
 							<div className="h-6 w-0.5 rounded-sm bg-gray-100"></div>
 						</div>
 						<div className="w-full">
-							{block.type === "sketch" ? (
-								<div className="h-full w-full flex flex-col items-start justify-start gap-y-2">
-									<div className="min-h-10 flex items-center justify-center">
-										<Link
-											target="_blank"
-											to="/sketch/$sketchId"
-											params={{ sketchId: block.content }}
-										>
-											Edit
-										</Link>
-									</div>
-									<div className="w-full min-h-180 border">
-										<iframe
-											className="w-full min-h-180"
-											src={`https://wraw-omega.vercel.app/preview/${block.content}`}
-											title="Sketch embedding"
-										/>
-									</div>
-								</div>
-							) : (
-								<input
-									className={cn(
-										"min-h-10 w-full px-2 py-2 focus:outline-0 focus:ring-0 border-b-2 border-dashed border-transparent focus:border-black",
-										blocks[block.type].css,
-									)}
-									type="text"
-									value={block.content}
-									onChange={(event) =>
-										updateBlock(projectId, block.order, {
-											content: event.target.value,
-										})
+							<BlockRenderer
+								type={block.type}
+								content={block.content}
+								metadata={block.metadata}
+								isFocused={isBlockFocused}
+								onInputFocus={() => setFocusedBlockOrder(block.order)}
+								onContentChange={(content) =>
+									updateBlock(projectId, block.order, { content })
+								}
+								onMetadataChange={(patch) => {
+									const nextMetadata = { ...(block.metadata ?? {}) };
+									for (const [key, value] of Object.entries(patch)) {
+										if (value === undefined) {
+											delete nextMetadata[key];
+										} else {
+											nextMetadata[key] = value;
+										}
 									}
-									name=""
-									id=""
-								/>
-							)}
+									updateBlock(projectId, block.order, {
+										metadata: nextMetadata,
+									});
+								}}
+							/>
 						</div>
 						<div className="flex flex-row items-center gap-x-1">
 							<button
 								type="button"
+								title={isBlockFocused ? "Done editing" : "Edit block"}
+								onClick={() => {
+									setFocusedBlockOrder((current) => {
+										if (current === block.order) {
+											if (document.activeElement instanceof HTMLElement) {
+												document.activeElement.blur();
+											}
+											return null;
+										}
+										return block.order;
+									});
+								}}
+								className={cn(
+									"cursor-pointer p-1",
+									isBlockFocused && "text-blue-600",
+								)}
+							>
+								<GoPencil />
+							</button>
+							<button
+								type="button"
+								title="Delete block"
 								onClick={() => {
 									deleteBlock(projectId, block.order);
 									setOpenBlockOrder(null);
+									setFocusedBlockOrder((current) =>
+										current === block.order ? null : current,
+									);
 								}}
-								className="cursor-pointer text-red-500"
+								className="cursor-pointer p-1 text-red-500"
 							>
 								<FaXmark />
 							</button>

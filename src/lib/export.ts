@@ -1,8 +1,6 @@
+import { blocks, type BlockMetadata } from "#/constants/blocks.tsx";
 import type { Sketch } from "#/constants/sketch.tsx";
-import {
-	getNodesBounds,
-	type SketchNode,
-} from "#/lib/sketch.ts";
+import { getNodesBounds, type SketchNode } from "#/lib/sketch.ts";
 
 export type ExportFormat = "svg" | "png";
 
@@ -13,7 +11,51 @@ export interface ProjectExportData {
 	blocks: {
 		type: string;
 		content: string;
+		metadata?: BlockMetadata;
 	}[];
+}
+
+export interface BlockExportResult {
+	svg: string;
+	height: number;
+	gap?: number;
+}
+
+export interface BlockExportContext {
+	content: string;
+	metadata: BlockMetadata;
+	x: number;
+	y: number;
+	maxWidth: number;
+	sketches: Record<string, Sketch>;
+	helpers: {
+		escapeXml: (value: string) => string;
+		renderTextBlock: (
+			text: string,
+			x: number,
+			y: number,
+			fontSize: number,
+			fontWeight: number,
+			fill: string,
+			maxWidth: number,
+			lineHeightFactor?: number,
+			options?: {
+				fontFamily?: string;
+				fontStyle?: "normal" | "italic";
+				textDecoration?: "none" | "underline";
+			},
+		) => { svg: string; height: number };
+		imageSourceToDataUrl: (src: string) => Promise<string | null>;
+		getImageSize: (
+			src: string,
+		) => Promise<{ width: number; height: number } | null>;
+		renderSketchNodes: (nodes: Record<string, SketchNode>) => string;
+		getSketchViewport: (
+			nodes: Record<string, SketchNode>,
+			padding?: number,
+		) => { x: number; y: number; width: number; height: number };
+		isSafeLinkHref: (value: string) => boolean;
+	};
 }
 
 type CssProperties = {
@@ -117,14 +159,14 @@ function renderNode(node: SketchNode) {
 		return `<polygon points="${points}" fill="${backgroundColor}" stroke="${strokeColor}" stroke-width="${strokeWidth}" opacity="${opacity}"${dash} />`;
 	}
 
-	if (node.type === "pencil") {
-		const pencil = node.propeties.pencil as
+	if (node.type === "pencil" || node.type === "pen") {
+		const stroke = node.propeties[node.type] as
 			| { points: { x: number; y: number }[] }
 			| undefined;
 
-		if (!pencil?.points?.length) return "";
+		if (!stroke?.points?.length) return "";
 
-		const path = pencil.points
+		const path = stroke.points
 			.map(
 				(point, index) =>
 					`${index === 0 ? "M" : "L"} ${point.x} ${point.y}`,
@@ -272,18 +314,36 @@ function renderTextBlock(
 	fill: string,
 	maxWidth: number,
 	lineHeightFactor = 1.3,
+	options: {
+		fontFamily?: string;
+		fontStyle?: "normal" | "italic";
+		textDecoration?: "none" | "underline";
+	} = {},
 ) {
 	const lines = wrapText(text, maxWidth, fontSize, fontWeight);
 	const lineHeight = fontSize * lineHeightFactor;
+	const fontFamily = options.fontFamily ?? "sans-serif";
+	const fontStyleAttr =
+		options.fontStyle && options.fontStyle !== "normal"
+			? ` font-style="${options.fontStyle}"`
+			: "";
+	const textDecorationAttr =
+		options.textDecoration && options.textDecoration !== "none"
+			? ` text-decoration="${options.textDecoration}"`
+			: "";
 	const tspans = lines
 		.map(
 			(line, index) =>
 				`<tspan x="${x}" dy="${index === 0 ? 0 : lineHeight}">${escapeXml(line || " ")}</tspan>`,
 		)
 		.join("");
-	const svg = `<text x="${x}" y="${y + fontSize}" font-family="sans-serif" font-size="${fontSize}" font-weight="${fontWeight}" fill="${fill}">${tspans}</text>`;
+	const svg = `<text x="${x}" y="${y + fontSize}" font-family="${fontFamily}" font-size="${fontSize}" font-weight="${fontWeight}"${fontStyleAttr}${textDecorationAttr} fill="${fill}">${tspans}</text>`;
 
 	return { svg, height: lines.length * lineHeight };
+}
+
+function isSafeLinkHref(value: string) {
+	return /^(https?:\/\/|mailto:|\/|#)/i.test(value.trim());
 }
 
 async function imageSourceToDataUrl(src: string) {
@@ -305,6 +365,24 @@ async function imageSourceToDataUrl(src: string) {
 	} catch {
 		return null;
 	}
+}
+
+function getImageSize(src: string) {
+	return new Promise<{ width: number; height: number } | null>((resolve) => {
+		const image = new Image();
+		image.onload = () => {
+			if (image.naturalWidth > 0 && image.naturalHeight > 0) {
+				resolve({
+					width: image.naturalWidth,
+					height: image.naturalHeight,
+				});
+			} else {
+				resolve(null);
+			}
+		};
+		image.onerror = () => resolve(null);
+		image.src = src;
+	});
 }
 
 export async function buildProjectSvg(
@@ -374,25 +452,38 @@ export async function buildProjectSvg(
 		cursorY += description.height + 24;
 	}
 
+	const helpers: BlockExportContext["helpers"] = {
+		escapeXml,
+		renderTextBlock,
+		imageSourceToDataUrl,
+		getImageSize,
+		renderSketchNodes,
+		getSketchViewport: (nodes, padding = 16) =>
+			getSketchViewport(nodes, padding),
+		isSafeLinkHref,
+	};
+
 	for (const block of project.blocks) {
-		if (block.type === "sketch") {
-			const sketch = sketches[block.content];
+		const resolvedType = (
+			block.type === "link" ? "anchor" : block.type
+		) as keyof typeof blocks;
+		const blockDef = blocks[resolvedType];
 
-			if (!sketch || Object.keys(sketch.nodes).length === 0) continue;
+		if (blockDef && "exportSvg" in blockDef && blockDef.exportSvg) {
+			const result: BlockExportResult | null = await blockDef.exportSvg({
+				content: block.content,
+				metadata: block.metadata ?? {},
+				x: margin,
+				y: cursorY,
+				maxWidth: contentWidth,
+				sketches,
+				helpers,
+			});
 
-			const viewport = getSketchViewport(sketch.nodes, 16);
-			const scale = Math.min(
-				contentWidth / viewport.width,
-				600 / viewport.height,
-			);
-			const width = viewport.width * scale;
-			const height = viewport.height * scale;
-			const x = margin + (contentWidth - width) / 2;
-
-			parts.push(
-				`<svg x="${x}" y="${cursorY}" width="${width}" height="${height}" viewBox="${viewport.x} ${viewport.y} ${viewport.width} ${viewport.height}">${renderSketchNodes(sketch.nodes)}</svg>`,
-			);
-			cursorY += height + 32;
+			if (result) {
+				parts.push(result.svg);
+				cursorY += result.height + (result.gap ?? 16);
+			}
 			continue;
 		}
 
@@ -401,11 +492,11 @@ export async function buildProjectSvg(
 		}
 
 		const style =
-			block.type === "h1"
+			resolvedType === "h1"
 				? { size: 36, weight: 800 }
-				: block.type === "h2"
+				: resolvedType === "h2"
 					? { size: 30, weight: 700 }
-					: block.type === "h3"
+					: resolvedType === "h3"
 						? { size: 24, weight: 600 }
 						: { size: 18, weight: 400 };
 		const text = renderTextBlock(
@@ -416,6 +507,11 @@ export async function buildProjectSvg(
 			style.weight,
 			"#111827",
 			contentWidth,
+			1.3,
+			{
+				fontFamily: resolvedType === "code" ? "monospace" : "sans-serif",
+				textDecoration: resolvedType === "underline" ? "underline" : "none",
+			},
 		);
 		parts.push(text.svg);
 		cursorY += text.height + 16;

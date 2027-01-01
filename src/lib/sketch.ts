@@ -33,13 +33,13 @@ export function getNodeBounds(node: SketchNode): NodeBounds | null {
 		} else {
 			include(node.worldX, node.worldY);
 		}
-	} else if (node.type === "pencil") {
-		const pencil = node.propeties.pencil as
+	} else if (node.type === "pencil" || node.type === "pen") {
+		const stroke = node.propeties[node.type] as
 			| { points: { x: number; y: number }[] }
 			| undefined;
 
-		if (pencil?.points?.length) {
-			for (const point of pencil.points) {
+		if (stroke?.points?.length) {
+			for (const point of stroke.points) {
 				include(point.x, point.y);
 			}
 		} else {

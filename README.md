@@ -27,6 +27,8 @@ Why Draw when you can Wraw
 - Export as svg or png
 - Block based editting system (usable for learning)
 - Persistence (local)
+- Tools (Pen)
+- Collaboration Mode
 
 ### Tools
 
@@ -38,7 +40,7 @@ Why Draw when you can Wraw
 - Circle (Creates Circle)
 - Line (Creates Line)
 - Pencil (Create very sensitive pencil strokes)
-- Pen (yet to be implemented)
+- Pen (Create the shapes you always wanted to make)
 - Text (Creates a box that holds text)
 - Eraser (Delete the node which is touched by the eraser)
 
@@ -58,12 +60,6 @@ Why Draw when you can Wraw
 - Move (move the selected node)
 - Copy (copy the selected node)
 - Delete (delete the selected node)
-
----
-
-## Future Scope (Plans)
-
-- Collaboration Mode (TODO for my friend)
 
 ---
 
@@ -134,4 +130,4 @@ I don't why, but both of them shows different time. Because, I used to stick wit
 ## Contributors
 
 - Burningflamesss (Ankit D) -> Almost everything (till commit 100)
-- Mr67creative (Sambhav A) -> Let's see what he will do
+- Mr67creative (Sambhav A) -> (Pen tool)

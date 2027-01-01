@@ -1,15 +1,19 @@
-import CircleRenderer from "#/components/CircleRenderer.tsx";
-import DiamondRenderer from "#/components/DiamondRenderer.tsx";
+import CircleRenderer from "#/components/renders/CircleRenderer";
+import DiamondRenderer from "#/components/renders/DiamondRenderer";
 import { ExportMenu } from "#/components/ExportMenu.tsx";
-import LineRenderer from "#/components/LineRenderer.tsx";
-import PencilRenderer from "#/components/PencilRenderer.tsx";
-import RectangleRenderer from "#/components/RectangleRenderer.tsx";
+import LineRenderer from "#/components/renders/LineRenderer";
+import PeerCursors from "#/components/PeerCursors.tsx";
+import PencilRenderer from "#/components/renders/PencilRenderer";
+import PenRenderer from "#/components/renders/PenRenderer";
+import RectangleRenderer from "#/components/renders/RectangleRenderer";
 import SelectionOverlay from "#/components/SelectionOverlay.tsx";
-import TextRenderer from "#/components/TextRenderer.tsx";
+import TextRenderer from "#/components/renders/TextRenderer";
 import { colors } from "#/constants/colors.ts";
 import { strokeDasharray, strokeWidth } from "#/constants/renders.ts";
 import { tools, type Modes } from "#/constants/tools.ts";
+import { useSketchCollab } from "#/hooks/useSketchCollab.ts";
 import type { Point } from "#/lib/canvas.ts";
+import { getMaxZIndex } from "#/lib/collab.ts";
 import { exportSketchAs } from "#/lib/export.ts";
 import { nodeIntersectsSegment } from "#/lib/intersection.ts";
 import { resizeNodeProperties, type ResizeHandle } from "#/lib/resize.ts";
@@ -17,13 +21,27 @@ import { getNearestNodeCenter } from "#/lib/sketch.ts";
 import { cn } from "#/lib/utils.ts";
 import { useSketchStore } from "#/store/sketch.tsx";
 import { createFileRoute, useParams } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AiOutlineDelete } from "react-icons/ai";
 import { GoCopy } from "react-icons/go";
 import { IoLockClosedOutline, IoLockOpenOutline } from "react-icons/io5";
+import { LuUsers } from "react-icons/lu";
 import { useStore } from "zustand";
 
 export const Route = createFileRoute("/sketch/$sketchId")({
+	validateSearch: (
+		search: Record<string, unknown>,
+	): { collab?: boolean; room?: string } => ({
+		collab:
+			search.collab === true ||
+			search.collab === 1 ||
+			search.collab === "1" ||
+			search.collab === "true"
+				? true
+				: undefined,
+		room:
+			typeof search.room === "string" && search.room ? search.room : undefined,
+	}),
 	component: Sketch,
 });
 
@@ -35,12 +53,17 @@ const CopyOffset = 100;
 
 function Sketch() {
 	const { sketchId } = useParams({ from: "/sketch/$sketchId" });
+	const search = Route.useSearch();
+	const navigate = Route.useNavigate();
 	const updateSketch = useStore(useSketchStore, (state) => state.updateSketch);
 	const storedSketch = useStore(
 		useSketchStore,
 		(state) => state.sketchs[sketchId],
 	);
 	const [loadedSketchId, setLoadedSketchId] = useState<string | null>(null);
+	const [copiedLink, setCopiedLink] = useState(false);
+	const collabEnabled = Boolean(search.collab);
+	const roomId = search.room ?? sketchId;
 
 	const viewportRef = useRef<HTMLDivElement | null>(null);
 
@@ -90,6 +113,23 @@ function Sketch() {
 
 	const eraserRef = useRef<Point | null>(null);
 
+	const penRef = useRef<{
+		id: string;
+		points: Point[];
+	} | null>(null);
+
+	const [penPreview, setPenPreview] = useState<{
+		start: Point;
+		end: Point;
+		css: {
+			zIndex: number;
+			strokeColor: string;
+			strokeWidth: number;
+			strokeDasharray: string;
+			opacity: number;
+		};
+	} | null>(null);
+
 	const dragRef = useRef<{
 		id: string;
 		startClientX: number;
@@ -120,6 +160,58 @@ function Sketch() {
 			}
 		>
 	>({});
+
+	const handleRemoteMaxZIndex = useCallback((maxZ: number) => {
+		if (maxZ >= zIndexRef.current) {
+			zIndexRef.current = maxZ + 1;
+		}
+	}, []);
+
+	const {
+		status: collabStatus,
+		peers,
+		peerCount,
+		identity: collabIdentity,
+		updateCursor: broadcastCursor,
+	} = useSketchCollab({
+		enabled: collabEnabled,
+		roomId,
+		nodes,
+		setNodes,
+		mode,
+		penPreview: mode === "pen" ? penPreview : null,
+		onRemoteMaxZIndex: handleRemoteMaxZIndex,
+	});
+
+	const handleToggleCollab = () => {
+		if (collabEnabled) {
+			void navigate({
+				search: { collab: undefined, room: undefined },
+				replace: true,
+			});
+			return;
+		}
+
+		void navigate({
+			search: { collab: true, room: roomId },
+			replace: true,
+		});
+	};
+
+	const handleCopyCollabLink = () => {
+		if (typeof window === "undefined") {
+			return;
+		}
+
+		const url = new URL(window.location.href);
+		url.searchParams.set("collab", "1");
+		url.searchParams.set("room", roomId);
+
+		void navigator.clipboard?.writeText(url.toString()).then(() => {
+			setCopiedLink(true);
+			setTimeout(() => setCopiedLink(false), 1500);
+		});
+	};
 
 	/* 
   Groupping system can be implemented from Properties {
@@ -164,7 +256,7 @@ function Sketch() {
 			cameraY: camera.offsetY,
 		};
 
-		if (!["lock", "move", "cursor", "eraser"].includes(mode)) {
+		if (!["lock", "move", "cursor", "eraser", "pen"].includes(mode)) {
 			const rect = viewportRef.current!.getBoundingClientRect();
 
 			targetRef.current = {
@@ -215,6 +307,93 @@ function Sketch() {
 				});
 				break;
 
+			case "pen": {
+				if (event.button !== 0) {
+					break;
+				}
+
+				const rect = viewportRef.current!.getBoundingClientRect();
+				const point = {
+					x: (event.clientX - rect.left - camera.offsetX) / camera.zoom,
+					y: (event.clientY - rect.top - camera.offsetY) / camera.zoom,
+				};
+				const activePen = penRef.current;
+
+				if (!activePen) {
+					const id = crypto.randomUUID();
+					const css = {
+						zIndex: zIndexRef.current++,
+						strokeColor: userState.panelSettings.strokeColor,
+						backgroundColor: userState.panelSettings.backgroundColor,
+						strokeWidth: userState.panelSettings.strokeWidth / camera.zoom,
+						strokeDasharray: userState.panelSettings.strokeDasharray,
+						opacity: userState.panelSettings.opacity,
+					};
+
+					penRef.current = {
+						id,
+						points: [point],
+					};
+
+					setNodes((current) => ({
+						...current,
+						[id]: {
+							type: "pen",
+							propeties: {
+								css,
+								pen: {
+									points: [point],
+								},
+							},
+							worldX: point.x,
+							worldY: point.y,
+						},
+					}));
+
+					setPenPreview({
+						start: point,
+						end: point,
+						css,
+					});
+					break;
+				}
+
+				const nextPoints = [...activePen.points, point];
+				activePen.points = nextPoints;
+
+				setNodes((current) => {
+					const currentPen = current[activePen.id];
+
+					if (!currentPen) {
+						return current;
+					}
+
+					return {
+						...current,
+						[activePen.id]: {
+							...currentPen,
+							propeties: {
+								...currentPen.propeties,
+								pen: {
+									points: nextPoints,
+								},
+							},
+						},
+					};
+				});
+
+				setPenPreview((current) =>
+					current
+						? {
+								...current,
+								start: point,
+								end: point,
+							}
+						: current,
+				);
+				break;
+			}
+
 			case "eraser": {
 				const rect = viewportRef.current!.getBoundingClientRect();
 				const point = {
@@ -233,6 +412,14 @@ function Sketch() {
 	};
 
 	const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+		if (collabEnabled && viewportRef.current) {
+			const rect = viewportRef.current.getBoundingClientRect();
+			broadcastCursor({
+				x: (event.clientX - rect.left - camera.offsetX) / camera.zoom,
+				y: (event.clientY - rect.top - camera.offsetY) / camera.zoom,
+			});
+		}
+
 		const resize = resizeRef.current;
 
 		if (resize) {
@@ -315,73 +502,6 @@ function Sketch() {
 
 			case "cursor":
 				break;
-			case "line": {
-				const target = targetRef.current;
-
-				if (!target) {
-					return;
-				}
-
-				const rect = viewportRef.current!.getBoundingClientRect();
-				const endX = (event.clientX - rect.left - camera.offsetX) / camera.zoom;
-				const endY = (event.clientY - rect.top - camera.offsetY) / camera.zoom;
-				const node = nodes[target.id];
-
-				if (!node) {
-					setNodes((current) => ({
-						...current,
-						[target.id]: {
-							type: "line",
-							propeties: {
-								css: {
-									zIndex: zIndexRef.current++,
-									strokeColor: userState.panelSettings.strokeColor,
-									backgroundColor: userState.panelSettings.backgroundColor,
-									strokeWidth:
-										userState.panelSettings.strokeWidth / camera.zoom,
-									strokeDasharray: userState.panelSettings.strokeDasharray,
-									opacity: userState.panelSettings.opacity,
-								},
-								line: {
-									startX: target.startX,
-									startY: target.startY,
-									endX,
-									endY,
-								},
-							},
-							worldX: target.startX,
-							worldY: target.startY,
-						},
-					}));
-
-					return;
-				}
-
-				setNodes((current) => {
-					const currentLine = current[target.id];
-
-					if (!currentLine) {
-						return current;
-					}
-
-					return {
-						...current,
-						[target.id]: {
-							...currentLine,
-							propeties: {
-								...currentLine.propeties,
-								line: {
-									startX: target.startX,
-									startY: target.startY,
-									endX,
-									endY,
-								},
-							},
-						},
-					};
-				});
-				break;
-			}
 
 			case "circle": {
 				const target = targetRef.current;
@@ -660,6 +780,28 @@ function Sketch() {
 				break;
 			}
 
+			case "pen": {
+				if (!penRef.current) {
+					return;
+				}
+
+				const rect = viewportRef.current!.getBoundingClientRect();
+				const end = {
+					x: (event.clientX - rect.left - camera.offsetX) / camera.zoom,
+					y: (event.clientY - rect.top - camera.offsetY) / camera.zoom,
+				};
+
+				setPenPreview((current) =>
+					current
+						? {
+								...current,
+								end,
+							}
+						: current,
+				);
+				break;
+			}
+
 			case "eraser": {
 				const rect = viewportRef.current!.getBoundingClientRect();
 				const point = {
@@ -784,12 +926,38 @@ function Sketch() {
 	}, [userState]);
 
 	useEffect(() => {
+		if (mode === "pen") {
+			return;
+		}
+
+		const activePen = penRef.current;
+		penRef.current = null;
+		setPenPreview(null);
+
+		if (activePen && activePen.points.length < 2) {
+			setNodes((current) => {
+				if (!(activePen.id in current)) {
+					return current;
+				}
+
+				const next = { ...current };
+				delete next[activePen.id];
+				return next;
+			});
+		}
+	}, [mode]);
+
+	useEffect(() => {
 		if (!storedSketch || loadedSketchId === sketchId) {
 			return;
 		}
 
 		setCamera(structuredClone(storedSketch.camera));
 		setNodes(structuredClone(storedSketch.nodes));
+		zIndexRef.current = Math.max(
+			zIndexRef.current,
+			getMaxZIndex(storedSketch.nodes) + 1,
+		);
 		setLoadedSketchId(sketchId);
 	}, [storedSketch, sketchId, loadedSketchId]);
 
@@ -826,13 +994,13 @@ function Sketch() {
 			}
 		}
 
-		if (type === "pencil") {
-			const pencil = clone.pencil as
+		if (type === "pencil" || type === "pen") {
+			const stroke = clone[type] as
 				| { points: { x: number; y: number }[] }
 				| undefined;
 
-			if (pencil) {
-				pencil.points = pencil.points.map((point) => ({
+			if (stroke) {
+				stroke.points = stroke.points.map((point) => ({
 					x: point.x + dx,
 					y: point.y + dy,
 				}));
@@ -867,13 +1035,18 @@ function Sketch() {
 			onPointerUp={handlePointerUp}
 			onPointerMove={handlePointerMove}
 			onPointerDown={handlePointerDown}
+			onPointerLeave={() => {
+				if (collabEnabled) {
+					broadcastCursor(null);
+				}
+			}}
 			onWheel={handleWheel}
 			className={cn(
 				"relative h-screen w-screen overflow-hidden",
 				tools[mode].containerCss,
 			)}
 		>
-			{Object.entries(nodes).map(([id, node], index) => {
+			{Object.entries(nodes).map(([id, node]) => {
 				const { worldX, worldY, propeties, type } = node;
 				const screenX = camera.zoom * worldX + camera.offsetX;
 				const screenY = camera.zoom * worldY + camera.offsetY;
@@ -900,7 +1073,7 @@ function Sketch() {
 				if (type === "line") {
 					return (
 						<LineRenderer
-							key={`nodes-${index}`}
+							key={id}
 							node={node}
 							camera={camera}
 							isSelected={isSelected}
@@ -913,7 +1086,20 @@ function Sketch() {
 				if (type === "pencil") {
 					return (
 						<PencilRenderer
-							key={`nodes-${index}`}
+							key={id}
+							node={node}
+							camera={camera}
+							isSelected={isSelected}
+							selectable={selectable}
+							onSelect={selectNode}
+						/>
+					);
+				}
+
+				if (type === "pen") {
+					return (
+						<PenRenderer
+							key={id}
 							node={node}
 							camera={camera}
 							isSelected={isSelected}
@@ -926,7 +1112,7 @@ function Sketch() {
 				if (type === "circle") {
 					return (
 						<CircleRenderer
-							key={`nodes-${index}`}
+							key={id}
 							node={node}
 							camera={camera}
 							isSelected={isSelected}
@@ -939,7 +1125,7 @@ function Sketch() {
 				if (type === "rectangle") {
 					return (
 						<RectangleRenderer
-							key={`nodes-${index}`}
+							key={id}
 							node={node}
 							camera={camera}
 							isSelected={isSelected}
@@ -952,7 +1138,7 @@ function Sketch() {
 				if (type === "diamond") {
 					return (
 						<DiamondRenderer
-							key={`nodes-${index}`}
+							key={id}
 							node={node}
 							camera={camera}
 							isSelected={isSelected}
@@ -974,7 +1160,7 @@ function Sketch() {
 				if (type === "text") {
 					return (
 						<TextRenderer
-							key={`nodes-${index}`}
+							key={id}
 							node={node}
 							camera={camera}
 							isSelected={isSelected}
@@ -1047,7 +1233,7 @@ function Sketch() {
 
 				return (
 					<canvas
-						key={`nodes-${index}`}
+						key={id}
 						onPointerDown={(event) => {
 							event.stopPropagation();
 							selectNode(event);
@@ -1066,6 +1252,28 @@ function Sketch() {
 				);
 			})}
 
+			{mode === "pen" && penPreview && (
+				<LineRenderer
+					node={{
+						propeties: {
+							css: penPreview.css,
+							line: {
+								startX: penPreview.start.x,
+								startY: penPreview.start.y,
+								endX: penPreview.end.x,
+								endY: penPreview.end.y,
+							},
+						},
+					}}
+					camera={camera}
+					isSelected={false}
+					selectable={false}
+					onSelect={() => {}}
+				/>
+			)}
+
+			{collabEnabled && <PeerCursors peers={peers} camera={camera} />}
+
 			{mode === "cursor" && selectedNode && (
 				<SelectionOverlay
 					node={selectedNode}
@@ -1080,6 +1288,76 @@ function Sketch() {
 				onPointerDown={(e) => e.stopPropagation()}
 				className="absolute right-4 top-4 z-100000000000 flex items-center gap-x-2"
 			>
+				{collabEnabled ? (
+					<div className="flex items-center gap-x-2 rounded-xl border bg-white px-2.5 py-1.5 text-sm select-none">
+						<div
+							className="flex items-center -space-x-1.5"
+							title={
+								collabStatus === "connected"
+									? `${peerCount} online`
+									: "Connecting..."
+							}
+						>
+							{[
+								{
+									key: "self",
+									name: `${collabIdentity.name} (you)`,
+									color: collabIdentity.color,
+									connecting: collabStatus !== "connected",
+								},
+								...peers.map((peer) => ({
+									key: `peer-${peer.clientId}`,
+									name: peer.name,
+									color: peer.color,
+									connecting: false,
+								})),
+							]
+								.slice(0, 4)
+								.map((participant, index, visible) => (
+									<span
+										key={participant.key}
+										className={cn(
+											"h-5 w-5 rounded-full ring-2 ring-white shrink-0",
+											participant.connecting && "animate-pulse opacity-70",
+										)}
+										style={{
+											backgroundColor: participant.color,
+											zIndex: visible.length - index,
+										}}
+										title={participant.name}
+									/>
+								))}
+							{peerCount > 4 && (
+								<span className="flex h-5 w-5 items-center justify-center rounded-full bg-gray-100 text-[10px] font-medium text-gray-700 ring-2 ring-white shrink-0">
+									+{peerCount - 4}
+								</span>
+							)}
+						</div>
+						<button
+							type="button"
+							onClick={handleCopyCollabLink}
+							className="rounded-lg border px-2 py-0.5 text-xs cursor-pointer hover:bg-gray-50"
+						>
+							{copiedLink ? "Copied!" : "Copy link"}
+						</button>
+						<button
+							type="button"
+							onClick={handleToggleCollab}
+							className="rounded-lg px-2 py-0.5 text-xs text-red-600 cursor-pointer"
+						>
+							Leave
+						</button>
+					</div>
+				) : (
+					<button
+						type="button"
+						onClick={handleToggleCollab}
+						className="flex items-center gap-x-1.5 rounded-xl border bg-white px-3 py-2 text-sm cursor-pointer hover:bg-gray-50 select-none"
+					>
+						<LuUsers size={16} />
+						Collaborate
+					</button>
+				)}
 				<button
 					type="button"
 					onClick={handleBackToContent}

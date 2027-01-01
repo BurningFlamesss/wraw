@@ -77,14 +77,14 @@ export function resizeNodeProperties(
 		return clone;
 	}
 
-	if (type === "pencil") {
-		const pencil = clone.pencil as PencilShape | undefined;
-		if (pencil?.points.length) {
-			const index = handle === "start" ? 0 : pencil.points.length - 1;
+	if (type === "pencil" || type === "pen") {
+		const stroke = clone[type] as PencilShape | undefined;
+		if (stroke?.points.length) {
+			const index = handle === "start" ? 0 : stroke.points.length - 1;
 			if (handle === "start" || handle === "end") {
-				pencil.points[index] = {
-					x: pencil.points[index].x + dx,
-					y: pencil.points[index].y + dy,
+				stroke.points[index] = {
+					x: stroke.points[index].x + dx,
+					y: stroke.points[index].y + dy,
 				};
 			}
 		}
