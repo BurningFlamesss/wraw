@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
 import { BsCursorText } from "react-icons/bs";
 import { CgQuote } from "react-icons/cg";
 import { HiUnderline } from "react-icons/hi2";
@@ -57,21 +57,73 @@ export const blocks = {
 	},
 	blockquote: {
 		icon: <CgQuote />,
-		css: "italic",
-		component: function Blockquote({ onContentChange, content, metadata, onMetadataChange  }: BlockComponentProps) {
-			if (metadata.focused) {
-				return <input
-				
-							className={cn(
-								"min-h-10 w-full px-2 py-2 focus:outline-0 focus:ring-0 border-b-2 border-dashed border-transparent focus:border-black",							)}
-							type="text"
-							value={content}
-							onChange={(event) => onContentChange(event.target.value)}
-						/>
-			}
-			return <blockquote className="h-10 border-l-4 pl-4 flex flex-row items-center italic">
-			"{content}"
-		</blockquote>
+		css: "",
+		component: function Blockquote({ children, metadata, onMetadataChange, content }: BlockComponentProps) {
+			const [isFocused, setIsFocused] = useState(false);
+
+			return (
+				<div
+					onFocus={() => setIsFocused(true)}
+					onBlur={(e) => {
+						if (!e.currentTarget.contains(e.relatedTarget)) {
+							setIsFocused(false);
+						}
+					}}
+				>
+					{isFocused ? (
+						<>
+							{children}
+						</>
+					) : (
+						<blockquote
+							tabIndex={0}
+							className="italic border-l-4 pl-4 h-10 flex items-center"
+						>
+							{String(content || "Empty quote")}
+						</blockquote>
+					)}
+				</div>)
+		}
+	},
+	link: {
+		icon: <HiUnderline />,
+		css: "",
+		component: function Anchor({ children, content, metadata, onContentChange, onMetadataChange }: BlockComponentProps) {
+			const [isFocused, setIsFocused] = useState(false);
+
+			return (
+				<div
+					onFocus={() => setIsFocused(true)}
+					onBlur={(e) => {
+						if (!e.currentTarget.contains(e.relatedTarget)) {
+							setIsFocused(false);
+						}
+					}}
+				>
+					{isFocused ? (
+						<>
+							{children}
+							<input
+								type="text"
+								placeholder="Label (optional)"
+								value={String(metadata.label ?? "")}
+								onChange={(e) => onMetadataChange({ label: e.target.value })}
+								className="text-xs text-gray-500 px-2 py-1"
+							/>
+						</>
+					) : (
+						<a
+							href={content || undefined}
+							target="_blank"
+							rel="noreferrer"
+							tabIndex={0}
+							className="text-blue-600 underline h-10 flex items-center"
+						>
+							{String(metadata.label || content || "Empty link")}
+						</a>
+					)}
+				</div>
+				)
 		}
 	},
 	underline: {
