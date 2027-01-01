@@ -22,6 +22,11 @@ interface projectStore {
 	createProject: (project: Project) => string;
 	updateProject: (id: string, updates: Partial<Project>) => string;
 	createBlock: (projectId: string, block: Partial<Block>) => string;
+	updateBlock: (
+		projectId: string,
+		order: number,
+		updates: Partial<Block>,
+	) => void;
 }
 
 export const useProjectStore = createStore<projectStore>()(
@@ -73,6 +78,17 @@ export const useProjectStore = createStore<projectStore>()(
 				});
 
 				return id;
+			},
+			updateBlock: (projectId, order, updates) => {
+				set((state) => {
+					const block = state.projects[projectId]?.blocks.find(
+						(block) => block.order === order,
+					);
+
+					if (block) {
+						Object.assign(block, updates);
+					}
+				});
 			},
 		})),
 		{

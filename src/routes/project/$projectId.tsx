@@ -16,11 +16,10 @@ export const Route = createFileRoute("/project/$projectId")({
 function Project() {
 	const { projectId } = useParams({ from: "/project/$projectId" });
 	const projects = useStore(useProjectStore, (state) => state.projects);
-		const createBlock = useStore(useProjectStore, (state) => state.createBlock);
+	const createBlock = useStore(useProjectStore, (state) => state.createBlock);
+	const updateBlock = useStore(useProjectStore, (state) => state.updateBlock);
 
-	const [selectedBlock, setSelectedBlock] =
-		useState<keyof typeof blocks>("normal_text");
-	const [isBlockMenuOpen, setIsBlockMenuOpen] = useState(false);
+	const [openBlockOrder, setOpenBlockOrder] = useState<number | null>(null);
 
 	const updateProject = useStore(
 		useProjectStore,
@@ -74,6 +73,8 @@ function Project() {
 			</section>
 
 			{project.blocks.map((block) => {
+				const isBlockMenuOpen = openBlockOrder === block.order;
+
 				return (
 					<section
 						key={`block-list-${block.order}`}
@@ -83,32 +84,38 @@ function Project() {
 							<div className="relative">
 								<button
 									type="button"
-									onClick={() => setIsBlockMenuOpen((open) => !open)}
+									onClick={() =>
+										setOpenBlockOrder((current) =>
+											current === block.order ? null : block.order,
+										)
+									}
 									className=" min-h-10 min-w-10 flex items-center gap-x-1 border px-2 py-1 cursor-pointer"
 								>
-									<BlockIcon icon={blocks[selectedBlock].icon} />
+									<BlockIcon icon={blocks[block.type].icon} />
 								</button>
 								{isBlockMenuOpen && (
 									<ul className="absolute left-0 top-full z-10 min-w-full border bg-white">
-										{Object.entries(blocks).map(([blockName, block]) => {
-											return (
-												<li key={`block-list-${blockName}`}>
-													<button
-														title={blockName}
-														type="button"
-														onClick={() => {
-															setSelectedBlock(
-																blockName as keyof typeof blocks,
-															);
-															setIsBlockMenuOpen(false);
-														}}
-														className="flex w-full items-center gap-x-1 px-2 py-1 cursor-pointer hover:bg-gray-100"
-													>
-														<BlockIcon icon={block.icon} />
-													</button>
-												</li>
-											);
-										})}
+										{Object.entries(blocks).map(
+											([blockName, blockOption]) => {
+												return (
+													<li key={`block-list-${blockName}`}>
+														<button
+															title={blockName}
+															type="button"
+															onClick={() => {
+																updateBlock(projectId, block.order, {
+																	type: blockName as keyof typeof blocks,
+																});
+																setOpenBlockOrder(null);
+															}}
+															className="flex w-full items-center gap-x-1 px-2 py-1 cursor-pointer hover:bg-gray-100"
+														>
+															<BlockIcon icon={blockOption.icon} />
+														</button>
+													</li>
+												);
+											},
+										)}
 									</ul>
 								)}
 							</div>
@@ -124,7 +131,7 @@ function Project() {
 							<input
 								className={cn(
 									"h-10 w-full px-2 py-2 focus:outline-0 focus:ring-0 border-b-2 border-dashed border-transparent focus:border-black",
-									blocks[selectedBlock].css,
+									blocks[block.type].css,
 								)}
 								type="text"
 								name=""
@@ -136,23 +143,31 @@ function Project() {
 			})}
 
 			<section className="border w-fit px-4 py-2 my-4 flex justify-center items-center gap-x-2 rounded-2xl">
-				<button onClick={() => {
-					createBlock(projectId, {
-						type: "normal_text",
-						content: "",
-						metadata: {}
-					})
-				}} type="button" className="cursor-pointer">
+				<button
+					onClick={() => {
+						createBlock(projectId, {
+							type: "normal_text",
+							content: "",
+							metadata: {},
+						});
+					}}
+					type="button"
+					className="cursor-pointer"
+				>
 					<FaPlus />
 				</button>
 				<div className="h-6 w-0.5 rounded-sm bg-gray-100"></div>
-				<button onClick={() => {
-					createBlock(projectId, {
-						type: "sketch",
-						content: "",
-						metadata: {}
-					})
-				}} type="button" className="cursor-pointer">
+				<button
+					onClick={() => {
+						createBlock(projectId, {
+							type: "sketch",
+							content: "",
+							metadata: {},
+						});
+					}}
+					type="button"
+					className="cursor-pointer"
+				>
 					<RiSketching />
 				</button>
 			</section>
