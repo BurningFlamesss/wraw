@@ -235,7 +235,7 @@ function Project() {
 							) : (
 								<input
 									className={cn(
-										"h-10 w-full px-2 py-2 focus:outline-0 focus:ring-0 border-b-2 border-dashed border-transparent focus:border-black",
+										"min-h-10 w-full px-2 py-2 focus:outline-0 focus:ring-0 border-b-2 border-dashed border-transparent focus:border-black",
 										blocks[block.type].css,
 									)}
 									type="text"
