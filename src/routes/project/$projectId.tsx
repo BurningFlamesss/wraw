@@ -88,7 +88,7 @@ function Project() {
 				return (
 					<section
 						key={`block-list-${block.order}`}
-						className="w-full flex flex-row items-center justify-start gap-x-2 my-4"
+						className="w-full flex flex-row items-start justify-start gap-x-2 my-4"
 					>
 						<div className="flex flex-row items-center gap-x-1">
 							<div className="relative">
@@ -153,9 +153,23 @@ function Project() {
 						</div>
 						<div className="w-full">
 							{block.type === "sketch" ? (
-								<div className="min-h-200">
-									<iframe className="w-full min-h-180" src={`http://localhost:3000/preview/${block.content}`} title="Sketch embedding" />
-									<Link target="_blank" to="/sketch/$sketchId" params={{ sketchId: block.content }}>Edit</Link>
+								<div className="h-full w-full flex flex-col items-start justify-start gap-y-2">
+									<div className="min-h-10 flex items-center justify-center">
+										<Link
+											target="_blank"
+											to="/sketch/$sketchId"
+											params={{ sketchId: block.content }}
+										>
+											Edit
+										</Link>
+									</div>
+									<div className="w-full min-h-180">
+										<iframe
+											className="w-full min-h-180"
+											src={`http://localhost:3000/preview/${block.content}`}
+											title="Sketch embedding"
+										/>
+									</div>
 								</div>
 							) : (
 								<input

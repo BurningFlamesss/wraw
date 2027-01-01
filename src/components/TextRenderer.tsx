@@ -20,6 +20,7 @@ function TextRenderer({
 	camera,
 	isSelected,
 	selectable,
+	readOnly = false,
 	onSelect,
 	onContentChange,
 	onSizeChange,
@@ -28,6 +29,7 @@ function TextRenderer({
 	camera: Camera;
 	isSelected: boolean;
 	selectable: boolean;
+	readOnly?: boolean;
 	onSelect: (event: { clientX: number; clientY: number }) => void;
 	onContentChange: (content: string) => void;
 	onSizeChange: (width: number, height: number) => void;
@@ -96,7 +98,9 @@ function TextRenderer({
 				{`${text.content} `}
 			</span>
 			<textarea
-				autoFocus
+				autoFocus={!readOnly}
+				readOnly={readOnly}
+				tabIndex={readOnly ? -1 : undefined}
 				wrap="off"
 				value={text.content}
 				onPointerDown={(event) => {
