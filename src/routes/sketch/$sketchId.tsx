@@ -33,6 +33,11 @@ const CopyOffset = 100;
 function Sketch() {
 	const { sketchId } = useParams({ from: "/sketch/$sketchId" });
 	const updateSketch = useStore(useSketchStore, (state) => state.updateSketch);
+	const storedSketch = useStore(
+		useSketchStore,
+		(state) => state.sketchs[sketchId],
+	);
+	const [loadedSketchId, setLoadedSketchId] = useState<string | null>(null);
 
 	const viewportRef = useRef<HTMLDivElement | null>(null);
 
@@ -753,11 +758,25 @@ function Sketch() {
 	}, [userState]);
 
 	useEffect(() => {
+		if (!storedSketch || loadedSketchId === sketchId) {
+			return;
+		}
+
+		setCamera(structuredClone(storedSketch.camera));
+		setNodes(structuredClone(storedSketch.nodes));
+		setLoadedSketchId(sketchId);
+	}, [storedSketch, sketchId, loadedSketchId]);
+
+	useEffect(() => {
+		if (loadedSketchId !== sketchId) {
+			return;
+		}
+
 		updateSketch(sketchId, {
 			camera,
 			nodes,
 		});
-	}, [sketchId, nodes, camera]);
+	}, [loadedSketchId, sketchId, nodes, camera, updateSketch]);
 
 	// From AI
 	function clonePropertiesWithOffset(

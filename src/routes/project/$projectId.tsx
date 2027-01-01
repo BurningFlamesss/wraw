@@ -164,7 +164,7 @@ function Project() {
 											Edit
 										</Link>
 									</div>
-									<div className="w-full min-h-180">
+									<div className="w-full min-h-180 border">
 										<iframe
 											className="w-full min-h-180"
 											src={`http://localhost:3000/preview/${block.content}`}

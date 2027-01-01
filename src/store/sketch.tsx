@@ -44,16 +44,17 @@ export const useSketchStore = createStore<sketchStore>()(
 		{
 			name: "wraw-sketch",
 			storage: createJSONStorage(() => localStorage),
-			partialize: (state) => ({ sketch: state.sketchs }),
+			partialize: (state) => ({ sketchs: state.sketchs }),
 			skipHydration: true,
-			version: 1,
+			version: 2,
 			migrate: (persistedState) => {
 				const state = persistedState as {
 					sketchs?: Record<string, Sketch>;
+					sketch?: Record<string, Sketch>;
 				};
-				const sketch = state.sketchs ?? {};
+				const sketchs = state.sketchs ?? state.sketch ?? {};
 
-				return { sketch };
+				return { sketchs };
 			},
 		},
 	),

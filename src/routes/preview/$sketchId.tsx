@@ -6,7 +6,7 @@ import RectangleRenderer from "#/components/RectangleRenderer.tsx";
 import TextRenderer from "#/components/TextRenderer.tsx";
 import { useSketchStore } from "#/store/sketch.tsx";
 import { createFileRoute, useParams } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
 
 export const Route = createFileRoute("/preview/$sketchId")({
@@ -43,6 +43,17 @@ function Preview() {
 
 	const [selectedNode, setSelectedNode] = useState<string | null>(null);
 	const [nodes, setNodes] = useState<Record<string, Node>>(preview?.nodes ?? {});
+	const [loadedSketchId, setLoadedSketchId] = useState<string | null>(null);
+
+	useEffect(() => {
+		if (!preview || loadedSketchId === sketchId) {
+			return;
+		}
+
+		setCamera(structuredClone(preview.camera));
+		setNodes(structuredClone(preview.nodes));
+		setLoadedSketchId(sketchId);
+	}, [preview, sketchId, loadedSketchId]);
 
 	const panRef = useRef<{
 		startX: number;
