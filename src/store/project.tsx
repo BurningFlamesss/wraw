@@ -121,30 +121,9 @@ export const useProjectStore = createStore<projectStore>()(
 					if (!blocks) return;
 
 					const index = blocks.findIndex((block) => block.order === order);
-					const targetIndex = index + 1;
+					if (index === -1) return;
 
-					delete blocks[index];
-
-					blocks.forEach((block) => {
-						if (
-							index === -1 ||
-							targetIndex < 0 ||
-							targetIndex >= blocks.length
-						) {
-							return;
-						}
-
-						if (block.order > order) {
-							blocks[order] = {
-								...blocks[order],
-								order: blocks[order].order - 1,
-							};
-
-							return;
-						}
-
-						return;
-					});
+					blocks.splice(index, 1);
 				});
 			},
 		})),

@@ -194,7 +194,8 @@ function Project() {
 							<button
 								type="button"
 								onClick={() => {
-									deleteBlock(projectId, block.order)
+									deleteBlock(projectId, block.order);
+									setOpenBlockOrder(null);
 								}}
 								className="cursor-pointer text-red-500"
 							>
