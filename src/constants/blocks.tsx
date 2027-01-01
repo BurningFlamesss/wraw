@@ -4,7 +4,7 @@ import { CgQuote } from "react-icons/cg";
 import { HiUnderline } from "react-icons/hi2";
 import { RiSketching } from "react-icons/ri";
 import type { BlockIconValue } from "#/components/BlockIcon.tsx";
-import { SketchBlock } from "#/components/SketchBlock.tsx";
+import { SketchBlock } from "#/components/blocks/SketchBlock";
 
 export type BlockMetadata = Record<string, string | object | number | boolean>;
 
@@ -56,8 +56,10 @@ export const blocks = {
 	},
 	blockquote: {
 		icon: <CgQuote />,
-		css: "italic ml-4",
-		render: (children) => <blockquote>{children}</blockquote>,
+		css: "italic",
+		render: (children) => <blockquote className="border-l-4 pl-4 flex flex-row justify-center items-center">
+			"{children}"
+			</blockquote>,
 	},
 	underline: {
 		icon: <HiUnderline />,

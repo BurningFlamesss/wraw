@@ -1,10 +1,10 @@
-import CircleRenderer from "#/components/CircleRenderer.tsx";
-import DiamondRenderer from "#/components/DiamondRenderer.tsx";
-import LineRenderer from "#/components/LineRenderer.tsx";
-import PencilRenderer from "#/components/PencilRenderer.tsx";
-import PenRenderer from "#/components/PenRenderer.tsx";
-import RectangleRenderer from "#/components/RectangleRenderer.tsx";
-import TextRenderer from "#/components/TextRenderer.tsx";
+import CircleRenderer from "#/components/renders/CircleRenderer";
+import DiamondRenderer from "#/components/renders/DiamondRenderer";
+import LineRenderer from "#/components/renders/LineRenderer";
+import PencilRenderer from "#/components/renders/PencilRenderer";
+import PenRenderer from "#/components/renders/PenRenderer";
+import RectangleRenderer from "#/components/renders/RectangleRenderer";
+import TextRenderer from "#/components/renders/TextRenderer";
 import {
 	getFitCamera,
 	getNearestNodeCenter,

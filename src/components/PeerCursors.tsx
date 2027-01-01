@@ -1,4 +1,4 @@
-import LineRenderer from "#/components/LineRenderer.tsx";
+import LineRenderer from "#/components/renders/LineRenderer";
 import { adjustScreen } from "#/lib/canvas.ts";
 import type { PeerState } from "#/lib/collab.ts";
 

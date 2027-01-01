@@ -1,5 +1,5 @@
 import { BlockIcon } from "#/components/BlockIcon.tsx";
-import { BlockRenderer } from "#/components/BlockRenderer.tsx";
+import { BlockRenderer } from "#/components/renders/BlockRenderer";
 import { ExportMenu } from "#/components/ExportMenu.tsx";
 import {
 	isImageThumbnail,
