@@ -1,5 +1,10 @@
 import { BlockIcon } from "#/components/BlockIcon.tsx";
+import {
+	isImageThumbnail,
+	ProjectThumbnail,
+} from "#/components/ProjectThumbnail.tsx";
 import { blocks } from "#/constants/blocks.tsx";
+import { defaultThumbnailSketch } from "#/constants/sketch.tsx";
 import { cn } from "#/lib/utils.ts";
 import { useProjectStore } from "#/store/project.tsx";
 import { useSketchStore } from "#/store/sketch.tsx";
@@ -73,22 +78,40 @@ function Project() {
 		setOpenBlockOrder(null);
 	};
 
+	const handleCreateThumbnailSketch = () => {
+		const sketchId = createSketch(structuredClone(defaultThumbnailSketch));
+		updateProject(projectId, { thumbnail: sketchId });
+		window.open(`/sketch/${sketchId}`, "_blank");
+	};
+
+	const thumbnailIsImage =
+		!project.thumbnail || isImageThumbnail(project.thumbnail);
+
 	return (
 		<main className="w-screen h-screen overflow-y-auto px-6 py-4">
 			<section className="w-full flex flex-col mb-4">
-				<div className="h-full w-fit relative">
-					<img
-						src={project.thumbnail}
-						className="max-h-48 w-fit peer/image"
-						alt=""
-					/>
-					<button
-						onClick={() => {}}
-						className="absolute top-4 right-4 h-8 w-8 rounded-2xl flex justify-center items-center cursor-pointer bg-gray-100 opacity-0 peer-hover/image:opacity-100 hover:opacity-100"
-						type="button"
-					>
-						<GoPencil />
-					</button>
+				<div className="relative h-48 aspect-[780/733] self-start group overflow-hidden rounded-lg border bg-white">
+					<ProjectThumbnail thumbnail={project.thumbnail} />
+					{thumbnailIsImage ? (
+						<button
+							onClick={handleCreateThumbnailSketch}
+							className="absolute top-4 right-4 z-10 h-8 w-8 rounded-2xl flex justify-center items-center cursor-pointer bg-gray-100 opacity-0 group-hover:opacity-100 focus:opacity-100"
+							title="Edit thumbnail"
+							type="button"
+						>
+							<GoPencil />
+						</button>
+					) : (
+						<Link
+							target="_blank"
+							to="/sketch/$sketchId"
+							params={{ sketchId: project.thumbnail }}
+							className="absolute top-4 right-4 z-10 h-8 w-8 rounded-2xl flex justify-center items-center cursor-pointer bg-gray-100 opacity-0 group-hover:opacity-100 focus:opacity-100"
+							title="Edit thumbnail"
+						>
+							<GoPencil />
+						</Link>
+					)}
 				</div>
 				<input
 					onChange={(event) =>

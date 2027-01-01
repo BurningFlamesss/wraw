@@ -10,6 +10,13 @@ import { useEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
 
 export const Route = createFileRoute("/preview/$sketchId")({
+	validateSearch: (search: Record<string, unknown>) => ({
+		thumbnail:
+			search.thumbnail === true ||
+			search.thumbnail === 1 ||
+			search.thumbnail === "1" ||
+			search.thumbnail === "true",
+	}),
 	component: Preview,
 });
 
@@ -26,7 +33,8 @@ type Node = {
 const noop = () => {};
 
 function Preview() {
-	const { sketchId } = useParams({ from: "/preview/$sketchId"});
+	const { sketchId } = useParams({ from: "/preview/$sketchId" });
+	const { thumbnail = false } = Route.useSearch();
 	const sketchs = useStore(useSketchStore, (state) => state.sketchs);
 
 	const preview = sketchs[sketchId];
@@ -43,15 +51,56 @@ function Preview() {
 
 	const [selectedNode, setSelectedNode] = useState<string | null>(null);
 	const [nodes, setNodes] = useState<Record<string, Node>>(preview?.nodes ?? {});
+	const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
 
 	useEffect(() => {
 		if (!preview) {
 			return;
 		}
 
-		setCamera(structuredClone(preview.camera));
 		setNodes(structuredClone(preview.nodes));
-	}, [preview]);
+
+		if (!thumbnail) {
+			setCamera(structuredClone(preview.camera));
+		}
+	}, [preview, thumbnail]);
+
+	useEffect(() => {
+		if (!thumbnail) {
+			return;
+		}
+
+		const viewport = viewportRef.current;
+		if (!viewport) {
+			return;
+		}
+
+		const updateSize = () => {
+			const rect = viewport.getBoundingClientRect();
+			setViewportSize({ width: rect.width, height: rect.height });
+		};
+
+		updateSize();
+
+		const observer = new ResizeObserver(updateSize);
+		observer.observe(viewport);
+
+		return () => observer.disconnect();
+	}, [thumbnail]);
+
+	useEffect(() => {
+		if (
+			!thumbnail ||
+			viewportSize.width === 0 ||
+			viewportSize.height === 0
+		) {
+			return;
+		}
+
+		setCamera(
+			getFitCamera(nodes, viewportSize.width, viewportSize.height),
+		);
+	}, [thumbnail, nodes, viewportSize]);
 
 	useEffect(() => {
 		const handleStorage = (event: StorageEvent) => {
@@ -82,6 +131,8 @@ function Preview() {
 	} | null>(null);
 
 	const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+		if (thumbnail) return;
+
 		panRef.current = {
 			startX: event.clientX,
 			startY: event.clientY,
@@ -92,6 +143,8 @@ function Preview() {
 	};
 
 	const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+		if (thumbnail) return;
+
 		const drag = dragRef.current;
 
 		if (drag) {
@@ -140,6 +193,8 @@ function Preview() {
 	};
 
 	const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+		if (thumbnail) return;
+
 		const rect = viewportRef.current!.getBoundingClientRect();
 		const mouseX = event.clientX - rect.left;
 		const mouseY = event.clientY - rect.top;
@@ -185,7 +240,7 @@ function Preview() {
 					node={node}
 					camera={camera}
 					isSelected={isSelected}
-					selectable
+					selectable={!thumbnail}
 					onSelect={onSelect}
 				/>
 			);
@@ -198,7 +253,7 @@ function Preview() {
 					node={node}
 					camera={camera}
 					isSelected={isSelected}
-					selectable
+					selectable={!thumbnail}
 					onSelect={onSelect}
 				/>
 			);
@@ -211,7 +266,7 @@ function Preview() {
 					node={node}
 					camera={camera}
 					isSelected={isSelected}
-					selectable
+					selectable={!thumbnail}
 					onSelect={onSelect}
 				/>
 			);
@@ -224,7 +279,7 @@ function Preview() {
 					node={node}
 					camera={camera}
 					isSelected={isSelected}
-					selectable
+					selectable={!thumbnail}
 					onSelect={onSelect}
 				/>
 			);
@@ -237,7 +292,7 @@ function Preview() {
 					node={node}
 					camera={camera}
 					isSelected={isSelected}
-					selectable
+					selectable={!thumbnail}
 					onSelect={onSelect}
 				/>
 			);
@@ -256,7 +311,7 @@ function Preview() {
 					node={node}
 					camera={camera}
 					isSelected={isSelected}
-					selectable
+					selectable={!thumbnail}
 					readOnly
 					onSelect={onSelect}
 					onContentChange={noop}
@@ -300,12 +355,101 @@ function Preview() {
 		>
 			{Object.entries(nodes).map(([id, node]) => renderNode(id, node))}
 
-			<div className="h-10 w-60 absolute top-4 right-4 rounded-2xl border-2 flex flex-row justify-center items-center px-2 z-100000000000 bg-white select-none">
-				x: {Math.round(camera.offsetX)} · y: {Math.round(camera.offsetY)} ·
-				zoom: {camera.zoom.toFixed(2)}
-			</div>
+			{!thumbnail && (
+				<div className="h-10 w-60 absolute top-4 right-4 rounded-2xl border-2 flex flex-row justify-center items-center px-2 z-100000000000 bg-white select-none">
+					x: {Math.round(camera.offsetX)} · y: {Math.round(camera.offsetY)} ·
+					zoom: {camera.zoom.toFixed(2)}
+				</div>
+			)}
 		</main>
 	);
+}
+
+function getNodesBounds(nodes: Record<string, Node>) {
+	let minX = Infinity;
+	let minY = Infinity;
+	let maxX = -Infinity;
+	let maxY = -Infinity;
+
+	const include = (x: number, y: number) => {
+		minX = Math.min(minX, x);
+		minY = Math.min(minY, y);
+		maxX = Math.max(maxX, x);
+		maxY = Math.max(maxY, y);
+	};
+
+	for (const node of Object.values(nodes)) {
+		if (["line", "circle", "rectangle", "diamond"].includes(node.type)) {
+			const shape = node.propeties[node.type] as
+				| { startX: number; startY: number; endX: number; endY: number }
+				| undefined;
+
+			if (shape) {
+				include(shape.startX, shape.startY);
+				include(shape.endX, shape.endY);
+				continue;
+			}
+		}
+
+		if (node.type === "pencil") {
+			const pencil = node.propeties.pencil as
+				| { points: { x: number; y: number }[] }
+				| undefined;
+
+			if (pencil?.points?.length) {
+				for (const point of pencil.points) {
+					include(point.x, point.y);
+				}
+				continue;
+			}
+		}
+
+		if (node.type === "text") {
+			const css = node.propeties.css as
+				| { width?: number; height?: number }
+				| undefined;
+
+			include(node.worldX, node.worldY);
+			include(
+				node.worldX + (css?.width ?? 0),
+				node.worldY + (css?.height ?? 0),
+			);
+			continue;
+		}
+
+		include(node.worldX, node.worldY);
+	}
+
+	if (!Number.isFinite(minX)) {
+		return null;
+	}
+
+	return { minX, minY, maxX, maxY };
+}
+
+function getFitCamera(
+	nodes: Record<string, Node>,
+	viewportWidth: number,
+	viewportHeight: number,
+) {
+	const bounds = getNodesBounds(nodes);
+
+	if (!bounds) {
+		return { offsetX: 0, offsetY: 0, zoom: 1 };
+	}
+
+	const padding = 10;
+	const width = Math.max(bounds.maxX - bounds.minX, 1);
+	const height = Math.max(bounds.maxY - bounds.minY, 1);
+	const availableWidth = Math.max(viewportWidth - padding * 2, 1);
+	const availableHeight = Math.max(viewportHeight - padding * 2, 1);
+	const zoom = Math.min(availableWidth / width, availableHeight / height);
+
+	return {
+		zoom,
+		offsetX: (viewportWidth - width * zoom) / 2 - bounds.minX * zoom,
+		offsetY: (viewportHeight - height * zoom) / 2 - bounds.minY * zoom,
+	};
 }
 
 function clonePropertiesWithOffset(

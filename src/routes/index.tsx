@@ -1,5 +1,8 @@
+import { ProjectThumbnail } from "#/components/ProjectThumbnail.tsx";
 import { Separator } from "#/components/ui/separator.tsx";
+import { defaultThumbnailSketch } from "#/constants/sketch.tsx";
 import { useProjectStore } from "#/store/project.tsx";
+import { useSketchStore } from "#/store/sketch.tsx";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useStore } from "zustand";
@@ -18,10 +21,14 @@ function Home() {
 		setIsCreating(true);
 
 		try {
+			const thumbnailId = useSketchStore
+				.getState()
+				.createSketch(structuredClone(defaultThumbnailSketch));
+
 			const projectId = createProject({
 				title: "Test Project 1",
 				description: "Test project 1",
-				thumbnail: "/public/thumbnail.png",
+				thumbnail: thumbnailId,
 				blocks: [],
 			});
 
@@ -62,7 +69,11 @@ function Home() {
 								key={`project-listing-#${id}`}
 								className="border px-2 py-2 rounded-2xl h-fit"
 							>
-								<img src={thumbnail ?? "/public/thumbnail.png"} alt="" />
+								<div className="aspect-[780/733] w-full overflow-hidden rounded-lg border bg-white">
+									<ProjectThumbnail
+										thumbnail={thumbnail ?? "/public/thumbnail.png"}
+									/>
+								</div>
 								<h2 className="text-2xl line-clamp-2">
 									{title ?? "Why light travels at speed of light?"}
 								</h2>
