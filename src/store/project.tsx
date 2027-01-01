@@ -26,11 +26,8 @@ interface projectStore {
 		order: number,
 		updates: Partial<Block>,
 	) => void;
-	moveBlock: (
-		projectId: string,
-		order: number,
-		direction: -1 | 1,
-	) => void;
+	moveBlock: (projectId: string, order: number, direction: -1 | 1) => void;
+	deleteBlock: (projectId: string, order: number) => void;
 }
 
 export const useProjectStore = createStore<projectStore>()(
@@ -38,7 +35,7 @@ export const useProjectStore = createStore<projectStore>()(
 		immer((set) => ({
 			projects: {},
 			createProject: (project) => {
-				let id = crypto.randomUUID()
+				let id = crypto.randomUUID();
 				set((state) => {
 					if (state.projects[id]) {
 						id = crypto.randomUUID();
@@ -53,7 +50,7 @@ export const useProjectStore = createStore<projectStore>()(
 					if (state.projects[id]) {
 						state.projects[id] = {
 							...state.projects[id],
-							...project
+							...project,
 						};
 					}
 				});
@@ -61,16 +58,16 @@ export const useProjectStore = createStore<projectStore>()(
 				return id;
 			},
 			createBlock: (projectId, block) => {
-				let id = ""
-				
+				let id = "";
+
 				set((state) => {
-					const project = state.projects[projectId]
+					const project = state.projects[projectId];
 
 					if (!project) {
-						return
+						return;
 					}
 
-					id = crypto.randomUUID()
+					id = crypto.randomUUID();
 
 					const nextOrder =
 						project.blocks.reduce(
@@ -83,8 +80,8 @@ export const useProjectStore = createStore<projectStore>()(
 						order: block.order ?? nextOrder,
 						content: block.content ?? "",
 						metadata: block.metadata ?? {},
-						type: block.type ?? "normal_text"
-					})
+						type: block.type ?? "normal_text",
+					});
 				});
 
 				return id;
@@ -108,11 +105,7 @@ export const useProjectStore = createStore<projectStore>()(
 					const index = blocks.findIndex((block) => block.order === order);
 					const targetIndex = index + direction;
 
-					if (
-						index === -1 ||
-						targetIndex < 0 ||
-						targetIndex >= blocks.length
-					) {
+					if (index === -1 || targetIndex < 0 || targetIndex >= blocks.length) {
 						return;
 					}
 
@@ -120,6 +113,38 @@ export const useProjectStore = createStore<projectStore>()(
 					const target = blocks[targetIndex];
 					blocks[index] = target;
 					blocks[targetIndex] = current;
+				});
+			},
+			deleteBlock: (projectId, order) => {
+				set((state) => {
+					const blocks = state.projects[projectId]?.blocks;
+					if (!blocks) return;
+
+					const index = blocks.findIndex((block) => block.order === order);
+					const targetIndex = index + 1;
+
+					delete blocks[index];
+
+					blocks.forEach((block) => {
+						if (
+							index === -1 ||
+							targetIndex < 0 ||
+							targetIndex >= blocks.length
+						) {
+							return;
+						}
+
+						if (block.order > order) {
+							blocks[order] = {
+								...blocks[order],
+								order: blocks[order].order - 1,
+							};
+
+							return;
+						}
+
+						return;
+					});
 				});
 			},
 		})),

@@ -10,6 +10,7 @@ import {
 	useParams,
 } from "@tanstack/react-router";
 import { useState } from "react";
+import { BiLogoVk } from "react-icons/bi";
 import { FaCaretDown, FaCaretUp, FaPlus, FaXmark } from "react-icons/fa6";
 import { GoPencil } from "react-icons/go";
 import { RiSketching } from "react-icons/ri";
@@ -25,6 +26,7 @@ function Project() {
 	const createBlock = useStore(useProjectStore, (state) => state.createBlock);
 	const updateBlock = useStore(useProjectStore, (state) => state.updateBlock);
 	const moveBlock = useStore(useProjectStore, (state) => state.moveBlock);
+	const deleteBlock = useStore(useProjectStore, (state) => state.deleteBlock);
 
 	const createSketch = useStore(useSketchStore, (state) => state.createSketch);
 
@@ -192,8 +194,7 @@ function Project() {
 							<button
 								type="button"
 								onClick={() => {
-									moveBlock(projectId, block.order, 1);
-									setOpenBlockOrder(null);
+									deleteBlock(projectId, block.order)
 								}}
 								className="cursor-pointer text-red-500"
 							>
