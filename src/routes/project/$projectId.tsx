@@ -3,7 +3,12 @@ import { blocks } from "#/constants/blocks.tsx";
 import { cn } from "#/lib/utils.ts";
 import { useProjectStore } from "#/store/project.tsx";
 import { useSketchStore } from "#/store/sketch.tsx";
-import { createFileRoute, Link, useParams } from "@tanstack/react-router";
+import {
+	createFileRoute,
+	Link,
+	useNavigate,
+	useParams,
+} from "@tanstack/react-router";
 import { useState } from "react";
 import { FaCaretDown, FaCaretUp, FaPlus, FaXmark } from "react-icons/fa6";
 import { GoPencil } from "react-icons/go";
@@ -16,6 +21,7 @@ export const Route = createFileRoute("/project/$projectId")({
 
 function Project() {
 	const { projectId } = useParams({ from: "/project/$projectId" });
+	const navigate = useNavigate();
 	const projects = useStore(useProjectStore, (state) => state.projects);
 	const createBlock = useStore(useProjectStore, (state) => state.createBlock);
 	const updateBlock = useStore(useProjectStore, (state) => state.updateBlock);
@@ -146,21 +152,25 @@ function Project() {
 							<div className="h-6 w-0.5 rounded-sm bg-gray-100"></div>
 						</div>
 						<div className="w-full">
-							<input
-								className={cn(
-									"h-10 w-full px-2 py-2 focus:outline-0 focus:ring-0 border-b-2 border-dashed border-transparent focus:border-black",
-									blocks[block.type].css,
-								)}
-								type="text"
-								value={block.content}
-								onChange={(event) =>
-									updateBlock(projectId, block.order, {
-										content: event.target.value,
-									})
-								}
-								name=""
-								id=""
-							/>
+							{block.type === "sketch" ? (
+								<iframe className="w-full min-h-160" src={`http://localhost:3000/sketch/${block.content}?panel=false`} title="Sketch embedding" />
+							) : (
+								<input
+									className={cn(
+										"h-10 w-full px-2 py-2 focus:outline-0 focus:ring-0 border-b-2 border-dashed border-transparent focus:border-black",
+										blocks[block.type].css,
+									)}
+									type="text"
+									value={block.content}
+									onChange={(event) =>
+										updateBlock(projectId, block.order, {
+											content: event.target.value,
+										})
+									}
+									name=""
+									id=""
+								/>
+							)}
 						</div>
 						<div className="flex flex-row items-center gap-x-1">
 							<button
@@ -178,7 +188,7 @@ function Project() {
 				);
 			})}
 
-			<section className="border w-fit px-4 py-2 my-4 flex justify-center items-center gap-x-2 rounded-2xl">
+			<section className="border w-fit px-4 py-2 mt-4 mb-24 flex justify-center items-center gap-x-2 rounded-2xl">
 				<button
 					onClick={() => {
 						createBlock(projectId, {
@@ -198,6 +208,7 @@ function Project() {
 						const sketchId = createSketch({
 							name: `test-sketch-${crypto.randomUUID()}`,
 						});
+
 						createBlock(projectId, {
 							type: "sketch",
 							content: sketchId,
