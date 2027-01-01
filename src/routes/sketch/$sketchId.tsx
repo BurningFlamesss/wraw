@@ -12,11 +12,13 @@ import type { Point } from "#/lib/canvas.ts";
 import { nodeIntersectsSegment } from "#/lib/intersection.ts";
 import { resizeNodeProperties, type ResizeHandle } from "#/lib/resize.ts";
 import { cn } from "#/lib/utils.ts";
-import { createFileRoute } from "@tanstack/react-router";
+import { useSketchStore } from "#/store/sketch.tsx";
+import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { AiOutlineDelete } from "react-icons/ai";
 import { GoCopy } from "react-icons/go";
 import { IoLockClosedOutline, IoLockOpenOutline } from "react-icons/io5";
+import { useStore } from "zustand";
 
 export const Route = createFileRoute("/sketch/$sketchId")({
 	component: Sketch,
@@ -29,6 +31,9 @@ const MinZoom = 0.03;
 const CopyOffset = 100;
 
 function Sketch() {
+	const { sketchId } = useParams({ from: "/sketch/$sketchId" });
+	const updateSketch = useStore(useSketchStore, (state) => state.updateSketch);
+
 	const viewportRef = useRef<HTMLDivElement | null>(null);
 
 	const [camera, setCamera] = useState({
@@ -746,6 +751,13 @@ function Sketch() {
 			};
 		});
 	}, [userState]);
+
+	useEffect(() => {
+		updateSketch(sketchId, {
+			camera,
+			nodes,
+		});
+	}, [sketchId, nodes, camera]);
 
 	// From AI
 	function clonePropertiesWithOffset(
