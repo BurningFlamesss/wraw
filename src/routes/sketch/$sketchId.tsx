@@ -3,6 +3,7 @@ import DiamondRenderer from "#/components/DiamondRenderer.tsx";
 import { ExportMenu } from "#/components/ExportMenu.tsx";
 import LineRenderer from "#/components/LineRenderer.tsx";
 import PencilRenderer from "#/components/PencilRenderer.tsx";
+import PenRenderer from "#/components/PenRenderer";
 import RectangleRenderer from "#/components/RectangleRenderer.tsx";
 import SelectionOverlay from "#/components/SelectionOverlay.tsx";
 import TextRenderer from "#/components/TextRenderer.tsx";
@@ -660,6 +661,79 @@ function Sketch() {
 				break;
 			}
 
+			case "pen": {
+				const target = targetRef.current;
+
+				if (!target) {
+					return;
+				}
+
+				const rect = viewportRef.current!.getBoundingClientRect();
+				const endX = (event.clientX - rect.left - camera.offsetX) / camera.zoom;
+				const endY = (event.clientY - rect.top - camera.offsetY) / camera.zoom;
+				const node = nodes[target.id];
+
+				if (!node) {
+					setNodes((current) => ({
+						...current,
+						[target.id]: {
+							type: "pen",
+							propeties: {
+								css: {
+									zIndex: zIndexRef.current++,
+									strokeColor: userState.panelSettings.strokeColor,
+									backgroundColor: userState.panelSettings.backgroundColor,
+									strokeWidth:
+										userState.panelSettings.strokeWidth / camera.zoom,
+									strokeDasharray: userState.panelSettings.strokeDasharray,
+									opacity: userState.panelSettings.opacity,
+								},
+								pen: {
+									points: [
+										{
+											x: target.startX,
+											y: target.startY,
+										},
+									],
+								},
+							},
+							worldX: target.startX,
+							worldY: target.startY,
+						},
+					}));
+
+					return;
+				}
+
+				setNodes((current) => {
+					const currentLine = current[target.id];
+
+					if (!currentLine) {
+						return current;
+					}
+
+					return {
+						...current,
+						[target.id]: {
+							...currentLine,
+							propeties: {
+								...currentLine.propeties,
+								pen: {
+									points: [
+										...currentLine.propeties.pen.points,
+										{
+											x: endX,
+											y: endY,
+										},
+									],
+								},
+							},
+						},
+					};
+				});
+				break;
+			}
+
 			case "eraser": {
 				const rect = viewportRef.current!.getBoundingClientRect();
 				const point = {
@@ -913,6 +987,19 @@ function Sketch() {
 				if (type === "pencil") {
 					return (
 						<PencilRenderer
+							key={`nodes-${index}`}
+							node={node}
+							camera={camera}
+							isSelected={isSelected}
+							selectable={selectable}
+							onSelect={selectNode}
+						/>
+					);
+				}
+
+				if (type === "pen") {
+					return (
+						<PenRenderer
 							key={`nodes-${index}`}
 							node={node}
 							camera={camera}

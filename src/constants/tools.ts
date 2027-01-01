@@ -1,4 +1,4 @@
-import { BsCursor } from "react-icons/bs";
+import { BsCursor, BsPen } from "react-icons/bs";
 import { FaRegCircle } from "react-icons/fa6";
 import { GoPencil } from "react-icons/go";
 import { IoLockOpenOutline, IoTextOutline } from "react-icons/io5";
@@ -60,6 +60,13 @@ export const tools = {
     pencil: {
         containerCss: "cursor-crosshair",
         icon: GoPencil,
+        size: 24,
+        pinned: true,
+        fn: () => {}
+    },
+    pen: {
+        containerCss: "pen-cursor",
+        icon: BsPen,
         size: 24,
         pinned: true,
         fn: () => {}
