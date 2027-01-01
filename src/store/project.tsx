@@ -27,6 +27,11 @@ interface projectStore {
 		order: number,
 		updates: Partial<Block>,
 	) => void;
+	moveBlock: (
+		projectId: string,
+		order: number,
+		direction: -1 | 1,
+	) => void;
 }
 
 export const useProjectStore = createStore<projectStore>()(
@@ -88,6 +93,28 @@ export const useProjectStore = createStore<projectStore>()(
 					if (block) {
 						Object.assign(block, updates);
 					}
+				});
+			},
+			moveBlock: (projectId, order, direction) => {
+				set((state) => {
+					const blocks = state.projects[projectId]?.blocks;
+					if (!blocks) return;
+
+					const index = blocks.findIndex((block) => block.order === order);
+					const targetIndex = index + direction;
+
+					if (
+						index === -1 ||
+						targetIndex < 0 ||
+						targetIndex >= blocks.length
+					) {
+						return;
+					}
+
+					const current = blocks[index];
+					const target = blocks[targetIndex];
+					blocks[index] = target;
+					blocks[targetIndex] = current;
 				});
 			},
 		})),

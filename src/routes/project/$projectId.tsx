@@ -18,6 +18,7 @@ function Project() {
 	const projects = useStore(useProjectStore, (state) => state.projects);
 	const createBlock = useStore(useProjectStore, (state) => state.createBlock);
 	const updateBlock = useStore(useProjectStore, (state) => state.updateBlock);
+	const moveBlock = useStore(useProjectStore, (state) => state.moveBlock);
 
 	const [openBlockOrder, setOpenBlockOrder] = useState<number | null>(null);
 
@@ -72,7 +73,7 @@ function Project() {
 				/>
 			</section>
 
-			{project.blocks.map((block) => {
+			{project.blocks.map((block, blockIndex) => {
 				const isBlockMenuOpen = openBlockOrder === block.order;
 
 				return (
@@ -119,10 +120,26 @@ function Project() {
 									</ul>
 								)}
 							</div>
-							<button type="button" className="cursor-pointer">
+							<button
+								type="button"
+								disabled={blockIndex === 0}
+								onClick={() => {
+									moveBlock(projectId, block.order, -1);
+									setOpenBlockOrder(null);
+								}}
+								className="cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+							>
 								<FaCaretUp />
 							</button>
-							<button type="button" className="cursor-pointer">
+							<button
+								type="button"
+								disabled={blockIndex === project.blocks.length - 1}
+								onClick={() => {
+									moveBlock(projectId, block.order, 1);
+									setOpenBlockOrder(null);
+								}}
+								className="cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+							>
 								<FaCaretDown />
 							</button>
 							<div className="h-6 w-0.5 rounded-sm bg-gray-100"></div>
