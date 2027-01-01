@@ -1,5 +1,6 @@
 import { BlockIcon } from "#/components/BlockIcon.tsx";
 import { blocks } from "#/constants/blocks.tsx";
+import { cn } from "#/lib/utils.ts";
 import { useProjectStore } from "#/store/project.tsx";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
@@ -38,10 +39,18 @@ function Project() {
 
 	return (
 		<main className="w-screen h-screen overflow-y-auto px-6 py-4">
-			<section className="w-full flex flex-col mb-8">
+			<section className="w-full flex flex-col mb-4">
 				<div className="h-full w-fit relative">
-					<img src={project.thumbnail} className="max-h-48 w-fit peer/image" alt="" />
-					<button className="absolute top-4 right-4 h-8 w-8 rounded-2xl flex justify-center items-center cursor-pointer bg-gray-100 opacity-0 peer-hover/image:opacity-100 hover:opacity-100" type="button">
+					<img
+						src={project.thumbnail}
+						className="max-h-48 w-fit peer/image"
+						alt=""
+					/>
+					<button
+						onClick={() => {}}
+						className="absolute top-4 right-4 h-8 w-8 rounded-2xl flex justify-center items-center cursor-pointer bg-gray-100 opacity-0 peer-hover/image:opacity-100 hover:opacity-100"
+						type="button"
+					>
 						<GoPencil />
 					</button>
 				</div>
@@ -60,7 +69,8 @@ function Project() {
 					className="text-xl px-2 py-2 focus:outline-0 focus:ring-0 border-b-2 border-dashed border-transparent focus:border-black"
 				/>
 			</section>
-			<section className="w-full flex flex-row items-center justify-start gap-x-2">
+
+			<section className="w-full flex flex-row items-center justify-start gap-x-2 my-2">
 				<div className="flex flex-row items-center gap-x-1">
 					<div className="relative">
 						<button
@@ -100,7 +110,14 @@ function Project() {
 					</button>
 					<div className="h-6 w-0.5 rounded-sm bg-gray-100"></div>
 				</div>
-				<div>Text</div>
+				<div className="w-full">
+					<input
+						className={cn("h-10 w-full px-2 py-2 focus:outline-0 focus:ring-0 border-b-2 border-dashed border-transparent focus:border-black", blocks[selectedBlock].css)}
+						type="text"
+						name=""
+						id=""
+					/>
+				</div>
 			</section>
 		</main>
 	);
