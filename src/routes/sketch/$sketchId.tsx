@@ -2,6 +2,7 @@ import CircleRenderer from "#/components/CircleRenderer.tsx";
 import DiamondRenderer from "#/components/DiamondRenderer.tsx";
 import { ExportMenu } from "#/components/ExportMenu.tsx";
 import LineRenderer from "#/components/LineRenderer.tsx";
+import PeerCursors from "#/components/PeerCursors.tsx";
 import PencilRenderer from "#/components/PencilRenderer.tsx";
 import PenRenderer from "#/components/PenRenderer";
 import RectangleRenderer from "#/components/RectangleRenderer.tsx";
@@ -10,7 +11,9 @@ import TextRenderer from "#/components/TextRenderer.tsx";
 import { colors } from "#/constants/colors.ts";
 import { strokeDasharray, strokeWidth } from "#/constants/renders.ts";
 import { tools, type Modes } from "#/constants/tools.ts";
+import { useSketchCollab } from "#/hooks/useSketchCollab.ts";
 import type { Point } from "#/lib/canvas.ts";
+import { getMaxZIndex } from "#/lib/collab.ts";
 import { exportSketchAs } from "#/lib/export.ts";
 import { nodeIntersectsSegment } from "#/lib/intersection.ts";
 import { resizeNodeProperties, type ResizeHandle } from "#/lib/resize.ts";
@@ -18,13 +21,27 @@ import { getNearestNodeCenter } from "#/lib/sketch.ts";
 import { cn } from "#/lib/utils.ts";
 import { useSketchStore } from "#/store/sketch.tsx";
 import { createFileRoute, useParams } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AiOutlineDelete } from "react-icons/ai";
 import { GoCopy } from "react-icons/go";
 import { IoLockClosedOutline, IoLockOpenOutline } from "react-icons/io5";
+import { LuUsers } from "react-icons/lu";
 import { useStore } from "zustand";
 
 export const Route = createFileRoute("/sketch/$sketchId")({
+	validateSearch: (
+		search: Record<string, unknown>,
+	): { collab?: boolean; room?: string } => ({
+		collab:
+			search.collab === true ||
+			search.collab === 1 ||
+			search.collab === "1" ||
+			search.collab === "true"
+				? true
+				: undefined,
+		room:
+			typeof search.room === "string" && search.room ? search.room : undefined,
+	}),
 	component: Sketch,
 });
 
@@ -36,12 +53,19 @@ const CopyOffset = 100;
 
 function Sketch() {
 	const { sketchId } = useParams({ from: "/sketch/$sketchId" });
+	const search = Route.useSearch();
+	const navigate = Route.useNavigate();
 	const updateSketch = useStore(useSketchStore, (state) => state.updateSketch);
 	const storedSketch = useStore(
 		useSketchStore,
 		(state) => state.sketchs[sketchId],
 	);
 	const [loadedSketchId, setLoadedSketchId] = useState<string | null>(null);
+	const [collabEnabled, setCollabEnabled] = useState<boolean>(
+		Boolean(search.collab),
+	);
+	const [copiedLink, setCopiedLink] = useState(false);
+	const roomId = search.room ?? sketchId;
 
 	const viewportRef = useRef<HTMLDivElement | null>(null);
 
@@ -138,6 +162,64 @@ function Sketch() {
 			}
 		>
 	>({});
+
+	const handleRemoteMaxZIndex = useCallback((maxZ: number) => {
+		if (maxZ >= zIndexRef.current) {
+			zIndexRef.current = maxZ + 1;
+		}
+	}, []);
+
+	const {
+		status: collabStatus,
+		peers,
+		peerCount,
+		identity: collabIdentity,
+		updateCursor: broadcastCursor,
+	} = useSketchCollab({
+		enabled: collabEnabled,
+		roomId,
+		nodes,
+		setNodes,
+		mode,
+		penPreview: mode === "pen" ? penPreview : null,
+		onRemoteMaxZIndex: handleRemoteMaxZIndex,
+	});
+
+	useEffect(() => {
+		setCollabEnabled(Boolean(search.collab));
+	}, [search.collab]);
+
+	const handleToggleCollab = () => {
+		if (collabEnabled) {
+			setCollabEnabled(false);
+			void navigate({
+				search: { collab: undefined, room: undefined },
+				replace: true,
+			});
+			return;
+		}
+
+		setCollabEnabled(true);
+		void navigate({
+			search: { collab: true, room: roomId },
+			replace: true,
+		});
+	};
+
+	const handleCopyCollabLink = () => {
+		if (typeof window === "undefined") {
+			return;
+		}
+
+		const url = new URL(window.location.href);
+		url.searchParams.set("collab", "1");
+		url.searchParams.set("room", roomId);
+
+		void navigator.clipboard?.writeText(url.toString()).then(() => {
+			setCopiedLink(true);
+			setTimeout(() => setCopiedLink(false), 1500);
+		});
+	};
 
 	/* 
   Groupping system can be implemented from Properties {
@@ -338,6 +420,14 @@ function Sketch() {
 	};
 
 	const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+		if (collabEnabled && viewportRef.current) {
+			const rect = viewportRef.current.getBoundingClientRect();
+			broadcastCursor({
+				x: (event.clientX - rect.left - camera.offsetX) / camera.zoom,
+				y: (event.clientY - rect.top - camera.offsetY) / camera.zoom,
+			});
+		}
+
 		const resize = resizeRef.current;
 
 		if (resize) {
@@ -872,6 +962,10 @@ function Sketch() {
 
 		setCamera(structuredClone(storedSketch.camera));
 		setNodes(structuredClone(storedSketch.nodes));
+		zIndexRef.current = Math.max(
+			zIndexRef.current,
+			getMaxZIndex(storedSketch.nodes) + 1,
+		);
 		setLoadedSketchId(sketchId);
 	}, [storedSketch, sketchId, loadedSketchId]);
 
@@ -949,13 +1043,18 @@ function Sketch() {
 			onPointerUp={handlePointerUp}
 			onPointerMove={handlePointerMove}
 			onPointerDown={handlePointerDown}
+			onPointerLeave={() => {
+				if (collabEnabled) {
+					broadcastCursor(null);
+				}
+			}}
 			onWheel={handleWheel}
 			className={cn(
 				"relative h-screen w-screen overflow-hidden",
 				tools[mode].containerCss,
 			)}
 		>
-			{Object.entries(nodes).map(([id, node], index) => {
+			{Object.entries(nodes).map(([id, node]) => {
 				const { worldX, worldY, propeties, type } = node;
 				const screenX = camera.zoom * worldX + camera.offsetX;
 				const screenY = camera.zoom * worldY + camera.offsetY;
@@ -982,7 +1081,7 @@ function Sketch() {
 				if (type === "line") {
 					return (
 						<LineRenderer
-							key={`nodes-${index}`}
+							key={id}
 							node={node}
 							camera={camera}
 							isSelected={isSelected}
@@ -995,7 +1094,7 @@ function Sketch() {
 				if (type === "pencil") {
 					return (
 						<PencilRenderer
-							key={`nodes-${index}`}
+							key={id}
 							node={node}
 							camera={camera}
 							isSelected={isSelected}
@@ -1008,7 +1107,7 @@ function Sketch() {
 				if (type === "pen") {
 					return (
 						<PenRenderer
-							key={`nodes-${index}`}
+							key={id}
 							node={node}
 							camera={camera}
 							isSelected={isSelected}
@@ -1021,7 +1120,7 @@ function Sketch() {
 				if (type === "circle") {
 					return (
 						<CircleRenderer
-							key={`nodes-${index}`}
+							key={id}
 							node={node}
 							camera={camera}
 							isSelected={isSelected}
@@ -1034,7 +1133,7 @@ function Sketch() {
 				if (type === "rectangle") {
 					return (
 						<RectangleRenderer
-							key={`nodes-${index}`}
+							key={id}
 							node={node}
 							camera={camera}
 							isSelected={isSelected}
@@ -1047,7 +1146,7 @@ function Sketch() {
 				if (type === "diamond") {
 					return (
 						<DiamondRenderer
-							key={`nodes-${index}`}
+							key={id}
 							node={node}
 							camera={camera}
 							isSelected={isSelected}
@@ -1069,7 +1168,7 @@ function Sketch() {
 				if (type === "text") {
 					return (
 						<TextRenderer
-							key={`nodes-${index}`}
+							key={id}
 							node={node}
 							camera={camera}
 							isSelected={isSelected}
@@ -1142,7 +1241,7 @@ function Sketch() {
 
 				return (
 					<canvas
-						key={`nodes-${index}`}
+						key={id}
 						onPointerDown={(event) => {
 							event.stopPropagation();
 							selectNode(event);
@@ -1181,6 +1280,8 @@ function Sketch() {
 				/>
 			)}
 
+			{collabEnabled && <PeerCursors peers={peers} camera={camera} />}
+
 			{mode === "cursor" && selectedNode && (
 				<SelectionOverlay
 					node={selectedNode}
@@ -1195,6 +1296,49 @@ function Sketch() {
 				onPointerDown={(e) => e.stopPropagation()}
 				className="absolute right-4 top-4 z-100000000000 flex items-center gap-x-2"
 			>
+				{collabEnabled ? (
+					<div className="flex items-center gap-x-1.5 rounded-xl border bg-white px-2.5 py-1.5 text-sm select-none">
+						<span
+							className={cn(
+								"h-2 w-2 rounded-full",
+								collabStatus === "connected"
+									? "bg-green-500"
+									: "bg-amber-400 animate-pulse",
+							)}
+						/>
+						<span
+							className="h-2.5 w-2.5 rounded-full"
+							style={{ backgroundColor: collabIdentity.color }}
+							title={collabIdentity.name}
+						/>
+						<span className="text-xs text-gray-700">
+							{peerCount} online
+						</span>
+						<button
+							type="button"
+							onClick={handleCopyCollabLink}
+							className="rounded-lg border px-2 py-0.5 text-xs cursor-pointer hover:bg-gray-50"
+						>
+							{copiedLink ? "Copied!" : "Copy link"}
+						</button>
+						<button
+							type="button"
+							onClick={handleToggleCollab}
+							className="rounded-lg px-2 py-0.5 text-xs text-red-600 cursor-pointer hover:bg-red-50"
+						>
+							Leave
+						</button>
+					</div>
+				) : (
+					<button
+						type="button"
+						onClick={handleToggleCollab}
+						className="flex items-center gap-x-1.5 rounded-xl border bg-white px-3 py-2 text-sm cursor-pointer hover:bg-gray-50 select-none"
+					>
+						<LuUsers size={16} />
+						Collaborate
+					</button>
+				)}
 				<button
 					type="button"
 					onClick={handleBackToContent}
