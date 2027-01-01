@@ -1,10 +1,12 @@
 import { BlockIcon } from "#/components/BlockIcon.tsx";
+import { ExportMenu } from "#/components/ExportMenu.tsx";
 import {
 	isImageThumbnail,
 	ProjectThumbnail,
 } from "#/components/ProjectThumbnail.tsx";
 import { blocks } from "#/constants/blocks.tsx";
 import { defaultThumbnailSketch } from "#/constants/sketch.tsx";
+import { exportProjectAs, sanitizeFileName } from "#/lib/export.ts";
 import { cn } from "#/lib/utils.ts";
 import { useProjectStore } from "#/store/project.tsx";
 import { useSketchStore } from "#/store/sketch.tsx";
@@ -84,11 +86,23 @@ function Project() {
 		window.open(`/sketch/${sketchId}`, "_blank");
 	};
 
+	const handleExportProject = (format: "svg" | "png") => {
+		void exportProjectAs(
+			project,
+			useSketchStore.getState().sketchs,
+			format,
+			sanitizeFileName(project.title),
+		).catch((error) => console.error(error));
+	};
+
 	const thumbnailIsImage =
 		!project.thumbnail || isImageThumbnail(project.thumbnail);
 
 	return (
 		<main className="w-screen h-screen overflow-y-auto px-6 py-4">
+			<div className="fixed right-4 top-4 z-50">
+				<ExportMenu onExport={handleExportProject} />
+			</div>
 			<section className="w-full flex flex-col mb-4">
 				<div className="relative h-48 aspect-[780/733] self-start group overflow-hidden rounded-lg border bg-white">
 					<ProjectThumbnail thumbnail={project.thumbnail} />

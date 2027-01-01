@@ -1,5 +1,6 @@
 import CircleRenderer from "#/components/CircleRenderer.tsx";
 import DiamondRenderer from "#/components/DiamondRenderer.tsx";
+import { ExportMenu } from "#/components/ExportMenu.tsx";
 import LineRenderer from "#/components/LineRenderer.tsx";
 import PencilRenderer from "#/components/PencilRenderer.tsx";
 import RectangleRenderer from "#/components/RectangleRenderer.tsx";
@@ -9,8 +10,10 @@ import { colors } from "#/constants/colors.ts";
 import { strokeDasharray, strokeWidth } from "#/constants/renders.ts";
 import { tools, type Modes } from "#/constants/tools.ts";
 import type { Point } from "#/lib/canvas.ts";
+import { exportSketchAs } from "#/lib/export.ts";
 import { nodeIntersectsSegment } from "#/lib/intersection.ts";
 import { resizeNodeProperties, type ResizeHandle } from "#/lib/resize.ts";
+import { getNearestNodeCenter } from "#/lib/sketch.ts";
 import { cn } from "#/lib/utils.ts";
 import { useSketchStore } from "#/store/sketch.tsx";
 import { createFileRoute, useParams } from "@tanstack/react-router";
@@ -713,6 +716,29 @@ function Sketch() {
 		});
 	}
 
+	const handleBackToContent = () => {
+		const viewport = viewportRef.current;
+		if (!viewport) return;
+
+		const rect = viewport.getBoundingClientRect();
+
+		setCamera((current) => {
+			const worldX = (rect.width / 2 - current.offsetX) / current.zoom;
+			const worldY = (rect.height / 2 - current.offsetY) / current.zoom;
+			const nearest = getNearestNodeCenter(nodes, worldX, worldY);
+
+			if (!nearest) {
+				return current;
+			}
+
+			return {
+				...current,
+				offsetX: rect.width / 2 - nearest.x * current.zoom,
+				offsetY: rect.height / 2 - nearest.y * current.zoom,
+			};
+		});
+	};
+
 	useEffect(() => {
 		setNodes((current) => {
 			if (!userState.selectedNode) {
@@ -1047,6 +1073,28 @@ function Sketch() {
 					onResizeStart={startResize}
 				/>
 			)}
+
+			<div
+				onPointerUp={(e) => e.stopPropagation()}
+				onPointerMove={(e) => e.stopPropagation()}
+				onPointerDown={(e) => e.stopPropagation()}
+				className="absolute right-4 top-4 z-100000000000 flex items-center gap-x-2"
+			>
+				<button
+					type="button"
+					onClick={handleBackToContent}
+					className="rounded-xl border bg-white px-3 py-2 text-sm cursor-pointer hover:bg-gray-50 select-none"
+				>
+					Back to content
+				</button>
+				<ExportMenu
+					onExport={(format) => {
+						void exportSketchAs(nodes, format, `sketch-${sketchId}`).catch(
+							(error) => console.error(error),
+						);
+					}}
+				/>
+			</div>
 
 			<header
 				onPointerUp={(e) => e.stopPropagation()}

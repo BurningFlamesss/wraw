@@ -4,6 +4,11 @@ import LineRenderer from "#/components/LineRenderer.tsx";
 import PencilRenderer from "#/components/PencilRenderer.tsx";
 import RectangleRenderer from "#/components/RectangleRenderer.tsx";
 import TextRenderer from "#/components/TextRenderer.tsx";
+import {
+	getFitCamera,
+	getNearestNodeCenter,
+	type SketchNode,
+} from "#/lib/sketch.ts";
 import { useSketchStore } from "#/store/sketch.tsx";
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -23,12 +28,7 @@ export const Route = createFileRoute("/preview/$sketchId")({
 const MaxZoom = 30;
 const MinZoom = 0.03;
 
-type Node = {
-	type: string;
-	propeties: Record<string, string | object | number | boolean>;
-	worldX: number;
-	worldY: number;
-};
+type Node = SketchNode;
 
 const noop = () => {};
 
@@ -212,6 +212,29 @@ function Preview() {
 		});
 	};
 
+	const handleBackToContent = () => {
+		const viewport = viewportRef.current;
+		if (!viewport) return;
+
+		const rect = viewport.getBoundingClientRect();
+
+		setCamera((current) => {
+			const worldX = (rect.width / 2 - current.offsetX) / current.zoom;
+			const worldY = (rect.height / 2 - current.offsetY) / current.zoom;
+			const nearest = getNearestNodeCenter(nodes, worldX, worldY);
+
+			if (!nearest) {
+				return current;
+			}
+
+			return {
+				...current,
+				offsetX: rect.width / 2 - nearest.x * current.zoom,
+				offsetY: rect.height / 2 - nearest.y * current.zoom,
+			};
+		});
+	};
+
 	const startDrag = (
 		id: string,
 		node: Node,
@@ -356,100 +379,25 @@ function Preview() {
 			{Object.entries(nodes).map(([id, node]) => renderNode(id, node))}
 
 			{!thumbnail && (
-				<div className="h-10 w-60 absolute top-4 right-4 rounded-2xl border-2 flex flex-row justify-center items-center px-2 z-100000000000 bg-white select-none">
-					x: {Math.round(camera.offsetX)} · y: {Math.round(camera.offsetY)} ·
-					zoom: {camera.zoom.toFixed(2)}
-				</div>
+				<>
+					<button
+						type="button"
+						onPointerDown={(event) => event.stopPropagation()}
+						onPointerMove={(event) => event.stopPropagation()}
+						onPointerUp={(event) => event.stopPropagation()}
+						onClick={handleBackToContent}
+						className="absolute left-4 top-4 z-100000000000 rounded-2xl border-2 bg-white px-4 py-2 text-sm select-none cursor-pointer hover:bg-gray-50"
+					>
+						Back to content
+					</button>
+					<div className="h-10 w-60 absolute top-4 right-4 rounded-2xl border-2 flex flex-row justify-center items-center px-2 z-100000000000 bg-white select-none">
+						x: {Math.round(camera.offsetX)} · y: {Math.round(camera.offsetY)} ·
+						zoom: {camera.zoom.toFixed(2)}
+					</div>
+				</>
 			)}
 		</main>
 	);
-}
-
-function getNodesBounds(nodes: Record<string, Node>) {
-	let minX = Infinity;
-	let minY = Infinity;
-	let maxX = -Infinity;
-	let maxY = -Infinity;
-
-	const include = (x: number, y: number) => {
-		minX = Math.min(minX, x);
-		minY = Math.min(minY, y);
-		maxX = Math.max(maxX, x);
-		maxY = Math.max(maxY, y);
-	};
-
-	for (const node of Object.values(nodes)) {
-		if (["line", "circle", "rectangle", "diamond"].includes(node.type)) {
-			const shape = node.propeties[node.type] as
-				| { startX: number; startY: number; endX: number; endY: number }
-				| undefined;
-
-			if (shape) {
-				include(shape.startX, shape.startY);
-				include(shape.endX, shape.endY);
-				continue;
-			}
-		}
-
-		if (node.type === "pencil") {
-			const pencil = node.propeties.pencil as
-				| { points: { x: number; y: number }[] }
-				| undefined;
-
-			if (pencil?.points?.length) {
-				for (const point of pencil.points) {
-					include(point.x, point.y);
-				}
-				continue;
-			}
-		}
-
-		if (node.type === "text") {
-			const css = node.propeties.css as
-				| { width?: number; height?: number }
-				| undefined;
-
-			include(node.worldX, node.worldY);
-			include(
-				node.worldX + (css?.width ?? 0),
-				node.worldY + (css?.height ?? 0),
-			);
-			continue;
-		}
-
-		include(node.worldX, node.worldY);
-	}
-
-	if (!Number.isFinite(minX)) {
-		return null;
-	}
-
-	return { minX, minY, maxX, maxY };
-}
-
-function getFitCamera(
-	nodes: Record<string, Node>,
-	viewportWidth: number,
-	viewportHeight: number,
-) {
-	const bounds = getNodesBounds(nodes);
-
-	if (!bounds) {
-		return { offsetX: 0, offsetY: 0, zoom: 1 };
-	}
-
-	const padding = 10;
-	const width = Math.max(bounds.maxX - bounds.minX, 1);
-	const height = Math.max(bounds.maxY - bounds.minY, 1);
-	const availableWidth = Math.max(viewportWidth - padding * 2, 1);
-	const availableHeight = Math.max(viewportHeight - padding * 2, 1);
-	const zoom = Math.min(availableWidth / width, availableHeight / height);
-
-	return {
-		zoom,
-		offsetX: (viewportWidth - width * zoom) / 2 - bounds.minX * zoom,
-		offsetY: (viewportHeight - height * zoom) / 2 - bounds.minY * zoom,
-	};
 }
 
 function clonePropertiesWithOffset(
