@@ -27,9 +27,9 @@ const noop = () => {};
 
 function Preview() {
 	const { previewId } = useParams({ from: "/preview/$sketchId" });
-	const sketch = useStore(useSketchStore, (state) => state.sketch);
+	const sketchs = useStore(useSketchStore, (state) => state.sketchs);
 
-	const preview = sketch[previewId];
+	const preview = sketchs[previewId];
 
 	const viewportRef = useRef<HTMLDivElement | null>(null);
 

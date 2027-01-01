@@ -223,9 +223,7 @@ function Project() {
 				<div className="h-6 w-0.5 rounded-sm bg-gray-100"></div>
 				<button
 					onClick={() => {
-						const sketchId = createSketch({
-							name: `test-sketch-${crypto.randomUUID()}`,
-						});
+						const sketchId = createSketch({});
 
 						createBlock(projectId, {
 							type: "sketch",
