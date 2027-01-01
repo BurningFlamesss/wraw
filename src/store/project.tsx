@@ -18,7 +18,6 @@ interface Project {
 
 interface projectStore {
 	projects: Record<string, Project>;
-	nextOrder: number;
 	createProject: (project: Project) => string;
 	updateProject: (id: string, updates: Partial<Project>) => string;
 	createBlock: (projectId: string, block: Partial<Block>) => string;
@@ -38,7 +37,6 @@ export const useProjectStore = createStore<projectStore>()(
 	persist(
 		immer((set) => ({
 			projects: {},
-			nextOrder: 1,
 			createProject: (project) => {
 				let id = crypto.randomUUID()
 				set((state) => {
@@ -74,8 +72,15 @@ export const useProjectStore = createStore<projectStore>()(
 
 					id = crypto.randomUUID()
 
+					const nextOrder =
+						project.blocks.reduce(
+							(maxOrder, existingBlock) =>
+								Math.max(maxOrder, existingBlock.order),
+							0,
+						) + 1;
+
 					project.blocks.push({
-						order: block.order ?? state.nextOrder++,
+						order: block.order ?? nextOrder,
 						content: block.content ?? "",
 						metadata: block.metadata ?? {},
 						type: block.type ?? "normal_text"
@@ -123,6 +128,22 @@ export const useProjectStore = createStore<projectStore>()(
 			storage: createJSONStorage(() => localStorage),
 			partialize: (state) => ({ projects: state.projects }),
 			skipHydration: true,
+			version: 1,
+			migrate: (persistedState) => {
+				const state = persistedState as {
+					projects?: Record<string, Project>;
+				};
+				const projects = state.projects ?? {};
+
+				for (const project of Object.values(projects)) {
+					project.blocks = (project.blocks ?? []).map((block, index) => ({
+						...block,
+						order: index + 1,
+					}));
+				}
+
+				return { projects };
+			},
 		},
 	),
 );

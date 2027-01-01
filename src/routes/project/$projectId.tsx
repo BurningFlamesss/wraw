@@ -153,6 +153,11 @@ function Project() {
 								)}
 								type="text"
 								value={block.content}
+								onChange={(event) =>
+									updateBlock(projectId, block.order, {
+										content: event.target.value,
+									})
+								}
 								name=""
 								id=""
 							/>
