@@ -69,7 +69,7 @@ function Home() {
 								key={`project-listing-#${id}`}
 								className="border px-2 py-2 rounded-2xl h-fit"
 							>
-								<div className="aspect-[780/733] w-full overflow-hidden rounded-lg border bg-white">
+								<div className="aspect-[780/733] w-full overflow-hidden rounded-lg bg-white mb-4">
 									<ProjectThumbnail
 										thumbnail={thumbnail ?? "/public/thumbnail.png"}
 									/>
