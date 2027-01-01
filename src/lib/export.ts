@@ -117,14 +117,14 @@ function renderNode(node: SketchNode) {
 		return `<polygon points="${points}" fill="${backgroundColor}" stroke="${strokeColor}" stroke-width="${strokeWidth}" opacity="${opacity}"${dash} />`;
 	}
 
-	if (node.type === "pencil") {
-		const pencil = node.propeties.pencil as
+	if (node.type === "pencil" || node.type === "pen") {
+		const stroke = node.propeties[node.type] as
 			| { points: { x: number; y: number }[] }
 			| undefined;
 
-		if (!pencil?.points?.length) return "";
+		if (!stroke?.points?.length) return "";
 
-		const path = pencil.points
+		const path = stroke.points
 			.map(
 				(point, index) =>
 					`${index === 0 ? "M" : "L"} ${point.x} ${point.y}`,

@@ -2,6 +2,7 @@ import CircleRenderer from "#/components/CircleRenderer.tsx";
 import DiamondRenderer from "#/components/DiamondRenderer.tsx";
 import LineRenderer from "#/components/LineRenderer.tsx";
 import PencilRenderer from "#/components/PencilRenderer.tsx";
+import PenRenderer from "#/components/PenRenderer.tsx";
 import RectangleRenderer from "#/components/RectangleRenderer.tsx";
 import TextRenderer from "#/components/TextRenderer.tsx";
 import {
@@ -282,6 +283,19 @@ function Preview() {
 			);
 		}
 
+		if (node.type === "pen") {
+			return (
+				<PenRenderer
+					key={id}
+					node={node}
+					camera={camera}
+					isSelected={isSelected}
+					selectable={!thumbnail}
+					onSelect={onSelect}
+				/>
+			);
+		}
+
 		if (node.type === "circle") {
 			return (
 				<CircleRenderer
@@ -421,13 +435,13 @@ function clonePropertiesWithOffset(
 		}
 	}
 
-	if (type === "pencil") {
-		const pencil = clone.pencil as
+	if (type === "pencil" || type === "pen") {
+		const stroke = clone[type] as
 			| { points: { x: number; y: number }[] }
 			| undefined;
 
-		if (pencil) {
-			pencil.points = pencil.points.map((point) => ({
+		if (stroke) {
+			stroke.points = stroke.points.map((point) => ({
 				x: point.x + dx,
 				y: point.y + dy,
 			}));

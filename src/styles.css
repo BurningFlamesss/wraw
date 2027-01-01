@@ -190,5 +190,5 @@ body {
 }
 
 .pen-cursor {
-  cursor: url('/pen.png') 8 24, auto
+  cursor: url('/pen.png') 4 27, auto;
 }

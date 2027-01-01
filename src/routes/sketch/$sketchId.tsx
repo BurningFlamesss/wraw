@@ -91,6 +91,23 @@ function Sketch() {
 
 	const eraserRef = useRef<Point | null>(null);
 
+	const penRef = useRef<{
+		id: string;
+		points: Point[];
+	} | null>(null);
+
+	const [penPreview, setPenPreview] = useState<{
+		start: Point;
+		end: Point;
+		css: {
+			zIndex: number;
+			strokeColor: string;
+			strokeWidth: number;
+			strokeDasharray: string;
+			opacity: number;
+		};
+	} | null>(null);
+
 	const dragRef = useRef<{
 		id: string;
 		startClientX: number;
@@ -165,7 +182,7 @@ function Sketch() {
 			cameraY: camera.offsetY,
 		};
 
-		if (!["lock", "move", "cursor", "eraser"].includes(mode)) {
+		if (!["lock", "move", "cursor", "eraser", "pen"].includes(mode)) {
 			const rect = viewportRef.current!.getBoundingClientRect();
 
 			targetRef.current = {
@@ -215,6 +232,93 @@ function Sketch() {
 					};
 				});
 				break;
+
+			case "pen": {
+				if (event.button !== 0) {
+					break;
+				}
+
+				const rect = viewportRef.current!.getBoundingClientRect();
+				const point = {
+					x: (event.clientX - rect.left - camera.offsetX) / camera.zoom,
+					y: (event.clientY - rect.top - camera.offsetY) / camera.zoom,
+				};
+				const activePen = penRef.current;
+
+				if (!activePen) {
+					const id = crypto.randomUUID();
+					const css = {
+						zIndex: zIndexRef.current++,
+						strokeColor: userState.panelSettings.strokeColor,
+						backgroundColor: userState.panelSettings.backgroundColor,
+						strokeWidth: userState.panelSettings.strokeWidth / camera.zoom,
+						strokeDasharray: userState.panelSettings.strokeDasharray,
+						opacity: userState.panelSettings.opacity,
+					};
+
+					penRef.current = {
+						id,
+						points: [point],
+					};
+
+					setNodes((current) => ({
+						...current,
+						[id]: {
+							type: "pen",
+							propeties: {
+								css,
+								pen: {
+									points: [point],
+								},
+							},
+							worldX: point.x,
+							worldY: point.y,
+						},
+					}));
+
+					setPenPreview({
+						start: point,
+						end: point,
+						css,
+					});
+					break;
+				}
+
+				const nextPoints = [...activePen.points, point];
+				activePen.points = nextPoints;
+
+				setNodes((current) => {
+					const currentPen = current[activePen.id];
+
+					if (!currentPen) {
+						return current;
+					}
+
+					return {
+						...current,
+						[activePen.id]: {
+							...currentPen,
+							propeties: {
+								...currentPen.propeties,
+								pen: {
+									points: nextPoints,
+								},
+							},
+						},
+					};
+				});
+
+				setPenPreview((current) =>
+					current
+						? {
+								...current,
+								start: point,
+								end: point,
+							}
+						: current,
+				);
+				break;
+			}
 
 			case "eraser": {
 				const rect = viewportRef.current!.getBoundingClientRect();
@@ -316,73 +420,6 @@ function Sketch() {
 
 			case "cursor":
 				break;
-			case "line": {
-				const target = targetRef.current;
-
-				if (!target) {
-					return;
-				}
-
-				const rect = viewportRef.current!.getBoundingClientRect();
-				const endX = (event.clientX - rect.left - camera.offsetX) / camera.zoom;
-				const endY = (event.clientY - rect.top - camera.offsetY) / camera.zoom;
-				const node = nodes[target.id];
-
-				if (!node) {
-					setNodes((current) => ({
-						...current,
-						[target.id]: {
-							type: "line",
-							propeties: {
-								css: {
-									zIndex: zIndexRef.current++,
-									strokeColor: userState.panelSettings.strokeColor,
-									backgroundColor: userState.panelSettings.backgroundColor,
-									strokeWidth:
-										userState.panelSettings.strokeWidth / camera.zoom,
-									strokeDasharray: userState.panelSettings.strokeDasharray,
-									opacity: userState.panelSettings.opacity,
-								},
-								line: {
-									startX: target.startX,
-									startY: target.startY,
-									endX,
-									endY,
-								},
-							},
-							worldX: target.startX,
-							worldY: target.startY,
-						},
-					}));
-
-					return;
-				}
-
-				setNodes((current) => {
-					const currentLine = current[target.id];
-
-					if (!currentLine) {
-						return current;
-					}
-
-					return {
-						...current,
-						[target.id]: {
-							...currentLine,
-							propeties: {
-								...currentLine.propeties,
-								line: {
-									startX: target.startX,
-									startY: target.startY,
-									endX,
-									endY,
-								},
-							},
-						},
-					};
-				});
-				break;
-			}
 
 			case "circle": {
 				const target = targetRef.current;
@@ -662,75 +699,24 @@ function Sketch() {
 			}
 
 			case "pen": {
-				const target = targetRef.current;
-
-				if (!target) {
+				if (!penRef.current) {
 					return;
 				}
 
 				const rect = viewportRef.current!.getBoundingClientRect();
-				const endX = (event.clientX - rect.left - camera.offsetX) / camera.zoom;
-				const endY = (event.clientY - rect.top - camera.offsetY) / camera.zoom;
-				const node = nodes[target.id];
+				const end = {
+					x: (event.clientX - rect.left - camera.offsetX) / camera.zoom,
+					y: (event.clientY - rect.top - camera.offsetY) / camera.zoom,
+				};
 
-				if (!node) {
-					setNodes((current) => ({
-						...current,
-						[target.id]: {
-							type: "pen",
-							propeties: {
-								css: {
-									zIndex: zIndexRef.current++,
-									strokeColor: userState.panelSettings.strokeColor,
-									backgroundColor: userState.panelSettings.backgroundColor,
-									strokeWidth:
-										userState.panelSettings.strokeWidth / camera.zoom,
-									strokeDasharray: userState.panelSettings.strokeDasharray,
-									opacity: userState.panelSettings.opacity,
-								},
-								pen: {
-									points: [
-										{
-											x: target.startX,
-											y: target.startY,
-										},
-									],
-								},
-							},
-							worldX: target.startX,
-							worldY: target.startY,
-						},
-					}));
-
-					return;
-				}
-
-				setNodes((current) => {
-					const currentLine = current[target.id];
-
-					if (!currentLine) {
-						return current;
-					}
-
-					return {
-						...current,
-						[target.id]: {
-							...currentLine,
-							propeties: {
-								...currentLine.propeties,
-								pen: {
-									points: [
-										...currentLine.propeties.pen.points,
-										{
-											x: endX,
-											y: endY,
-										},
-									],
-								},
-							},
-						},
-					};
-				});
+				setPenPreview((current) =>
+					current
+						? {
+								...current,
+								end,
+							}
+						: current,
+				);
 				break;
 			}
 
@@ -858,6 +844,28 @@ function Sketch() {
 	}, [userState]);
 
 	useEffect(() => {
+		if (mode === "pen") {
+			return;
+		}
+
+		const activePen = penRef.current;
+		penRef.current = null;
+		setPenPreview(null);
+
+		if (activePen && activePen.points.length < 2) {
+			setNodes((current) => {
+				if (!(activePen.id in current)) {
+					return current;
+				}
+
+				const next = { ...current };
+				delete next[activePen.id];
+				return next;
+			});
+		}
+	}, [mode]);
+
+	useEffect(() => {
 		if (!storedSketch || loadedSketchId === sketchId) {
 			return;
 		}
@@ -900,13 +908,13 @@ function Sketch() {
 			}
 		}
 
-		if (type === "pencil") {
-			const pencil = clone.pencil as
+		if (type === "pencil" || type === "pen") {
+			const stroke = clone[type] as
 				| { points: { x: number; y: number }[] }
 				| undefined;
 
-			if (pencil) {
-				pencil.points = pencil.points.map((point) => ({
+			if (stroke) {
+				stroke.points = stroke.points.map((point) => ({
 					x: point.x + dx,
 					y: point.y + dy,
 				}));
@@ -1152,6 +1160,26 @@ function Sketch() {
 					/>
 				);
 			})}
+
+			{mode === "pen" && penPreview && (
+				<LineRenderer
+					node={{
+						propeties: {
+							css: penPreview.css,
+							line: {
+								startX: penPreview.start.x,
+								startY: penPreview.start.y,
+								endX: penPreview.end.x,
+								endY: penPreview.end.y,
+							},
+						},
+					}}
+					camera={camera}
+					isSelected={false}
+					selectable={false}
+					onSelect={() => {}}
+				/>
+			)}
 
 			{mode === "cursor" && selectedNode && (
 				<SelectionOverlay

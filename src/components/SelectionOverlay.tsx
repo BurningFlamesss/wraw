@@ -67,9 +67,9 @@ function getEndpoints(node: RendererNode): { start: Point; end: Point } | null {
 		};
 	}
 
-	if (node.type === "pencil") {
-		const pencil = node.propeties.pencil as { points: Point[] } | undefined;
-		const points = pencil?.points;
+	if (node.type === "pencil" || node.type === "pen") {
+		const stroke = node.propeties[node.type] as { points: Point[] } | undefined;
+		const points = stroke?.points;
 
 		if (!points?.length) return null;
 
