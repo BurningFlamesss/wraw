@@ -153,7 +153,10 @@ function Project() {
 						</div>
 						<div className="w-full">
 							{block.type === "sketch" ? (
-								<iframe className="w-full min-h-160" src={`http://localhost:3000/sketch/${block.content}?panel=false`} title="Sketch embedding" />
+								<div className="min-h-200">
+									<iframe className="w-full min-h-180" src={`http://localhost:3000/preview/${block.content}`} title="Sketch embedding" />
+									<Link target="_blank" to="/sketch/$sketchId" params={{ sketchId: block.content }}>Edit</Link>
+								</div>
 							) : (
 								<input
 									className={cn(
