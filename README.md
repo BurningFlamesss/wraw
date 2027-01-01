@@ -28,6 +28,7 @@ Why Draw when you can Wraw
 - Block based editting system (usable for learning)
 - Persistence (local)
 - Tools (Pen)
+- Collaboration Mode
 
 ### Tools
 
@@ -59,12 +60,6 @@ Why Draw when you can Wraw
 - Move (move the selected node)
 - Copy (copy the selected node)
 - Delete (delete the selected node)
-
----
-
-## Future Scope (Plans)
-
-- Collaboration Mode (TODO for my friend)
 
 ---
 
