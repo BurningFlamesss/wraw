@@ -124,8 +124,8 @@ I believe twice, I started coding but forgot to start lapse, so 20-30 minutes in
 
 ### New Lapses
 
--
--
+- https://lapse.hackclub.com/timelapse/286zzIMFyaUY (AD)
+- https://lapse.hackclub.com/timelapse/Q5QGOKrkQDL5 (AD)
 
 ## Kairos and Hackatime
 
@@ -133,5 +133,5 @@ I don't why, but both of them shows different time. Because, I used to stick wit
 
 ## Contributors
 
-- Burningflamesss (Ankit D) -> Almost everything
+- Burningflamesss (Ankit D) -> Almost everything (till commit 100)
 - Mr67creative (Sambhav A) -> Let's see what he will do
