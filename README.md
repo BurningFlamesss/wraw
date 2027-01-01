@@ -1,8 +1,9 @@
-# Wraw (v1)
+# Wraw (v2)
 
+![Status Version](https://img.shields.io/badge/Version-V2-blue.svg)
 ![Status Version](https://img.shields.io/badge/Status-Live-blue.svg)
 ![Status Version](https://img.shields.io/badge/Type-Draw-087f8d)
-![Status Version](https://img.shields.io/badge/Shipped-Hideout-blue.svg)
+![Status Version](https://img.shields.io/badge/Shippedx2-Hideout-blue.svg)
 
 Why Draw when you can Wraw
 
@@ -19,12 +20,21 @@ Why Draw when you can Wraw
 
 - Scroll Button - Zoom in/out the canvas
 
+### What's new 
+
+- Resizable
+- Back to content mode
+- Export as svg or png
+- Block based editting system (usable for learning)
+- Persistence (local)
+
 ### Tools
 
 - Lock (Locks the canvas, so nothing can be moved, and canvas can't be zoomed or moved)
 - Move (Allows the nodes or canvas to move from one place to another)
 - Cursor (Canvas can't be zoomed or moved, nodes can be moved)
 - Rectangle (Creates rectangle)
+- Rhombus (Creates Diamond shape)
 - Circle (Creates Circle)
 - Line (Creates Line)
 - Pencil (Create very sensitive pencil strokes)
@@ -53,10 +63,7 @@ Why Draw when you can Wraw
 
 ## Future Scope (Plans)
 
-- Collaboration Mode
-- Persistance
-- Exporting
-- Full Learning ecosystem
+- Collaboration Mode (TODO for my friend)
 
 ---
 
@@ -115,6 +122,16 @@ I believe twice, I started coding but forgot to start lapse, so 20-30 minutes in
 - [https://lapse.hackclub.com/timelapse/STzV4bJK1cS_](https://lapse.hackclub.com/timelapse/STzV4bJK1cS_)
 - https://lapse.hackclub.com/timelapse/IRMuKcz1V-fz
 
+### New Lapses
+
+-
+-
+
 ## Kairos and Hackatime
 
-I don't why, but both of them shows different time. Because, I used to stick with Hackatime, I am using Hackatime as reference to count on the time. Feel free to deflate the time if needed.
+I don't why, but both of them shows different time. Because, I used to stick with Hackatime, I am using Hackatime as reference to count on the time. Feel free to deflate the time if needed. (RESOLVED)
+
+## Contributors
+
+- Burningflamesss (Ankit D) -> Almost everything
+- Mr67creative (Sambhav A) -> Let's see what he will do

@@ -2,7 +2,7 @@ import { BsCursor } from "react-icons/bs";
 import { FaRegCircle } from "react-icons/fa6";
 import { GoPencil } from "react-icons/go";
 import { IoLockOpenOutline, IoTextOutline } from "react-icons/io5";
-import { LuRectangleHorizontal } from "react-icons/lu";
+import { LuDiamond, LuRectangleHorizontal } from "react-icons/lu";
 import { PiHandPalm } from "react-icons/pi";
 import { TfiLayoutLineSolid } from "react-icons/tfi";
 import { VscEraser } from "react-icons/vsc";
@@ -40,6 +40,13 @@ export const tools = {
         containerCss: "cursor-crosshair",
         icon: FaRegCircle,
         size: 22,
+        pinned: true,
+        fn: () => {}
+    },
+    diamond: {
+        containerCss: "cursor-crosshair",
+        icon: LuDiamond,
+        size: 24,
         pinned: true,
         fn: () => {}
     },

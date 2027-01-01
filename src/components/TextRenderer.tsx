@@ -19,6 +19,8 @@ function TextRenderer({
 	node,
 	camera,
 	isSelected,
+	selectable,
+	readOnly = false,
 	onSelect,
 	onContentChange,
 	onSizeChange,
@@ -26,6 +28,8 @@ function TextRenderer({
 	node: RendererNode;
 	camera: Camera;
 	isSelected: boolean;
+	selectable: boolean;
+	readOnly?: boolean;
 	onSelect: (event: { clientX: number; clientY: number }) => void;
 	onContentChange: (content: string) => void;
 	onSizeChange: (width: number, height: number) => void;
@@ -94,10 +98,13 @@ function TextRenderer({
 				{`${text.content} `}
 			</span>
 			<textarea
-				autoFocus
+				autoFocus={!readOnly}
+				readOnly={readOnly}
+				tabIndex={readOnly ? -1 : undefined}
 				wrap="off"
 				value={text.content}
 				onPointerDown={(event) => {
+					if (!selectable) return;
 					event.stopPropagation();
 					onSelect(event);
 				}}
@@ -116,7 +123,8 @@ function TextRenderer({
 					outline: isSelected ? "2px solid #60a5fa" : "none",
 					outlineOffset: 2,
 					zIndex: css.zIndex,
-					cursor: "pointer",
+					cursor: selectable ? "pointer" : undefined,
+					pointerEvents: selectable ? "auto" : "none",
 					fontFamily: FontFamily,
 					fontSize,
 					lineHeight: LineHeight,

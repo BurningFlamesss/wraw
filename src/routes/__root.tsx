@@ -1,7 +1,10 @@
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
+import { useEffect } from 'react'
 
+import { useProjectStore } from '#/store/project.tsx'
+import { useSketchStore } from '#/store/sketch.tsx'
 import appCss from '../styles.css?url'
 
 export const Route = createRootRoute({
@@ -33,6 +36,11 @@ export const Route = createRootRoute({
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  useEffect(() => {
+    void useProjectStore.persist.rehydrate()
+    void useSketchStore.persist.rehydrate()
+  }, [])
+
   return (
     <html lang="en">
       <head>

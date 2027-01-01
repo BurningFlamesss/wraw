@@ -7,11 +7,13 @@ function PencilRenderer({
 	node,
 	camera,
 	isSelected,
+	selectable,
 	onSelect,
 }: {
 	node: RendererNode;
 	camera: Camera;
 	isSelected: boolean;
+	selectable: boolean;
 	onSelect: (event: { clientX: number; clientY: number }) => void;
 }) {
 	const pencil = node.propeties.pencil as { points: Point[] };
@@ -56,8 +58,12 @@ function PencilRenderer({
 				strokeLinecap="round"
 				strokeLinejoin="round"
 				fill="none"
-				style={{ cursor: "pointer", pointerEvents: "stroke" }}
+				style={{
+					cursor: selectable ? "pointer" : undefined,
+					pointerEvents: selectable ? "stroke" : "none",
+				}}
 				onPointerDown={(event) => {
+					if (!selectable) return;
 					event.stopPropagation();
 					onSelect(event);
 				}}

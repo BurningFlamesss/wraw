@@ -7,11 +7,13 @@ function CircleRenderer({
 	node,
 	camera,
 	isSelected,
+	selectable,
 	onSelect,
 }: {
 	node: RendererNode;
 	camera: Camera;
 	isSelected: boolean;
+	selectable: boolean;
 	onSelect: (event: { clientX: number; clientY: number }) => void;
 }) {
 	const circle = node.propeties.circle as {
@@ -31,13 +33,10 @@ function CircleRenderer({
 
 	const centerX = (circle.startX + circle.endX) / 2;
 	const centerY = (circle.startY + circle.endY) / 2;
-	const radiusX =
-		Math.hypot(circle.endX - circle.startX, circle.endY - circle.startY) / 2;
-	const radiusY = radiusX;
-	const screenCenterX =
-		adjustScreen(camera.zoom, centerX, camera.offsetX);
-	const screenCenterY =
-		adjustScreen(camera.zoom, centerY, camera.offsetY);
+	const radiusX = Math.abs(circle.endX - circle.startX) / 2;
+	const radiusY = Math.abs(circle.endY - circle.startY) / 2;
+	const screenCenterX = adjustScreen(camera.zoom, centerX, camera.offsetX);
+	const screenCenterY = adjustScreen(camera.zoom, centerY, camera.offsetY);
 
 	return (
 		<svg
@@ -72,9 +71,12 @@ function CircleRenderer({
 				ry={radiusY * camera.zoom}
 				fill="transparent"
 				stroke="transparent"
-				pointerEvents="all"
-				style={{ cursor: "pointer" }}
+				style={{
+					cursor: selectable ? "pointer" : undefined,
+					pointerEvents: selectable ? "all" : "none",
+				}}
 				onPointerDown={(event) => {
+					if (!selectable) return;
 					event.stopPropagation();
 					onSelect(event);
 				}}
